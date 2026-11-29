@@ -14,7 +14,7 @@ import { REGIONS, GATES, DUNGEONS, CAVES, GRID } from '../content/world.js';
 import { MOBS } from '../content/mobs.js';
 import { CONTENT } from '../content/index.js';
 import { CONFIG } from '../content/config.js';
-import { heat, heatTick, drawHeatHUD, drawHeatOverlay, heatEvent, heatIntro, heatState, mirrorBox } from './tension.js';
+import { heat, heatTick, drawHeatHUD, drawHeatOverlay, heatEvent, heatIntro, heatState, mirrorBox, showWitness, hopeBox, bascule } from './tension.js';
 
 export const VW = 400, VH = 240;
 const ORDER = ['village', 'steppe', 'bassin', 'mines', 'marais', 'citadelle', 'desert', 'decharge', 'forge', 'sanctuaire'];
@@ -173,7 +173,7 @@ export class Game {
     // Tue les mobs des autres régions
     this.entities = this.entities.filter(e => !(e instanceof Mob) || e.region === reg || e.def.boss);
     const enter = () => { if (CONTENT.ON_ENTER[reg]) this.runActions(CONTENT.ON_ENTER[reg], { region: reg }); };
-    if (!S.flags['chap_' + reg] && CONTENT.STORY.CHAPTERS[reg] && !globalThis.__AUTO) { S.flags['chap_' + reg] = true; this.cinematic(reg).then(() => this.showChapter(reg)).then(enter); }
+    if (!S.flags['chap_' + reg] && CONTENT.STORY.CHAPTERS[reg] && !globalThis.__AUTO) { S.flags['chap_' + reg] = true; this.cinematic(reg).then(() => showWitness(this, reg)).then(() => this.showChapter(reg)).then(enter); }
     else enter();
   }
   /** Courte cinématique d'arrivée : la caméra survole le temple de la région, bandes noires. */
@@ -214,7 +214,7 @@ export class Game {
     const C = CONTENT.STORY.CHAPTERS[reg]; if (!C || !C.recap || globalThis.__AUTO) return;
     const m = modal(`<div class="chap">
       <div class="chap-head">${this.pousseImg(56)}<div><div class="chap-k">Fin du chapitre ${C.n}</div><div class="chap-t">Ce que tu as appris</div></div></div>
-      <ol class="recap">${C.recap.map(l => `<li>${md(l)}</li>`).join('')}</ol>
+      <ol class="recap">${C.recap.map(l => `<li>${md(l)}</li>`).join('')}</ol>${hopeBox(reg)}
       <div class="muted small">Ces points sont aussi dans ton <b>Codex</b> (touche C). Ils reviendront dans les quiz et dans ton bilan.</div>
       ${C.next ? `<div class="chap-mission">🧭 <b>La suite :</b> ${md(C.next)}</div>` : ''}
       <div class="row end"><button class="btn big c-ok">Je retiens ✓</button></div></div>`, { title: 'Pousse résume', icon: '🌱', wide: true });
@@ -1166,6 +1166,7 @@ export class Game {
     await fanfare(creature('seed'), `${R.name} reverdit !`, `Graine-Mère replantée (${this.seedCount()} / 8). **+1 feuille de vie**. L’Arbre-Mère du village grandit…`);
     await this.showRecap(region);
     if (CONTENT.ON_SEED[region]) await this.runActions(CONTENT.ON_SEED[region], { region });
+    if (this.seedCount() === 4) await bascule(this);
     this.progress(); this.save();
   }
   async useWarp(ctx) {

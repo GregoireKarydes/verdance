@@ -58,7 +58,7 @@ export const HEAT_EVENTS = [
       { t: 'Les recherches web', ok: false, fb: 'Très nombreuses, mais très légères comparées à la vidéo.' },
     ],
     proof: 'Une heure de vidéo en 4K mobilise environ **7 Go**, contre **1 Go** en définition standard : sur un téléphone, la différence ne se voit presque pas.' },
-  { id: 'cobalt', region: 'mines', title: 'Le prix caché du cobalt',
+  { id: 'cobalt', region: null, title: 'Le prix caché du cobalt',
     choc: 'Environ **70 % du cobalt mondial**, indispensable aux batteries, vient de République démocratique du Congo. Une partie est extraite dans des mines artisanales où travaillent aussi des **enfants**, dans des conditions dangereuses.',
     src: 'USGS (2024) ; Amnesty International, « This is what we die for » (2016)',
     q: 'Que peux-tu faire, toi, à ton niveau ?',

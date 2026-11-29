@@ -5,6 +5,7 @@
 // =============================================================
 import { HEAT, HEAT_INTRO, HEAT_EVENTS, HEAT_TIPPING } from '../content/surchauffe.js';
 import { MIRROR, computeMirror, mirrorLine, fmtInt } from '../content/miroir.js';
+import { WITNESSES, HOPES, BASCULE } from '../content/temoins.js';
 import { modal, toast } from './ui.js';
 import { esc, md, clamp } from './util.js';
 import { audio } from './audio.js';
@@ -171,4 +172,89 @@ export function heatReport(S) {
   if (!S.heat) return null;
   const H = S.heat;
   return { start: Math.round(H.start), max: Math.round(H.max), final: Math.round(H.v), events: H.events.length, leversOk: H.events.filter(e => e.ok).length };
+}
+
+// ---------------------------------------------------------------- Témoins, espoirs, bascule
+const fillMirror = (t, S) => t.replace(/\{mirror\.n\}/g, S.mirror ? String(S.mirror.n) : 'une dizaine').replace(/\{mirror\.kg\}/g, S.mirror ? fmtInt(S.mirror.kg) : 'plusieurs centaines de');
+
+/** Témoignage à la première entrée dans une région : une voix, puis le fait réel. */
+export async function showWitness(g, reg) {
+  const W = WITNESSES[reg]; const S = g.state;
+  if (!W || S.flags['temoin_' + reg] || globalThis.__AUTO) return;
+  S.flags['temoin_' + reg] = true;
+  g.busy++;
+  try {
+    const m = modal(`<div class="witness">
+      <div class="w-head"><div class="w-face" style="background:${W.color}">${esc(W.who[0])}</div><div><div class="w-who">${esc(W.who)}</div><div class="w-where">${esc(W.where)}</div></div></div>
+      <div class="w-lines"></div>
+      <div class="w-fact hidden"><span class="ha-tag">Ce qui s’est vraiment passé</span>${md(W.fact)}<div class="src">Source : ${esc(W.src)}</div><div class="w-note">Personnage fictif, situation réelle.</div></div>
+      <div class="row end"><button class="btn big w-next">Suite ➜</button></div></div>`, { title: 'Une voix venue du vrai monde', icon: '🎙', wide: true, closable: false, cls: 'witness-modal' });
+    const box = m.body.querySelector('.w-lines'), next = m.body.querySelector('.w-next'), fact = m.body.querySelector('.w-fact');
+    let i = 0;
+    const show = () => { const p = document.createElement('p'); p.className = 'w-line'; p.innerHTML = md(fillMirror(W.lines[i], S)); box.appendChild(p); audio.sfx('blip'); };
+    show();
+    next.addEventListener('click', () => {
+      i++;
+      if (i < W.lines.length) show();
+      else if (fact.classList.contains('hidden')) { fact.classList.remove('hidden'); next.textContent = 'Je continue ➜'; }
+      else m.close(true);
+    });
+    await m.done;
+    logEvent(S, 'witness', { region: reg });
+  } finally { g.busy--; }
+}
+
+/** Encadré « Ça marche déjà » pour la synthèse d'une Graine-Mère. */
+export function hopeBox(reg) {
+  const H = HOPES[reg]; if (!H) return '';
+  return `<div class="ha-proof"><span class="ha-tag ok">Ça marche déjà</span>${md(H.text)}<div class="src">Source : ${esc(H.src)}</div></div>`;
+}
+
+function chartHtml(withLevers) {
+  const C = BASCULE.chart; const max = 300;
+  const bar = (label, v, cls) => `<div class="bc-bar ${cls}"><div class="bc-fill" style="height:${Math.round(v / max * 100)}%"><span>${v}</span></div><div class="bc-l">${esc(label)}</div></div>`;
+  return `<div class="bc"><div class="bc-t">${esc(C.title)}</div><div class="bc-bars">${C.trend.map(([l, v]) => bar(l, v, l === '2020' ? 'base' : 'bad')).join('')}${withLevers ? bar(C.levers[0], C.levers[1], 'good') : ''}</div><div class="src">Source : ${esc(C.src)}</div></div>`;
+}
+
+/** La bascule : l'Omnium montre la trajectoire, puis le joueur active des leviers. */
+export async function bascule(g) {
+  const S = g.state; if (S.flags.bascule || globalThis.__AUTO) return;
+  S.flags.bascule = true;
+  g.busy++;
+  try {
+    audio.sfx('wrong'); g.shake(6); g.flash('rgba(0,0,0,0.6)');
+    heat(g, 15, { silent: true }); g.heatPending = 0;
+    const H = heatState(S);
+    const m1 = modal(`<div class="bascule dark">
+      <div class="om-eye"></div>
+      <div class="om-lines">${BASCULE.omnium.map(l => `<p>« ${esc(l)} »</p>`).join('')}</div>
+      ${chartHtml(false)}
+      <div class="ha-delta">Surchauffe : <b>${Math.round(H.v)} %</b></div>
+      <div class="row end"><button class="btn big b1">…</button></div></div>`, { title: 'L’Omnium se réveille', icon: '👁', wide: true, closable: false, cls: 'bascule-modal' });
+    m1.body.querySelector('.b1').addEventListener('click', () => m1.close(true)); await m1.done;
+    const m2 = modal(`<div class="bascule">
+      <div class="chap-head">${g.pousseImg(56)}<div><div class="chap-k">Pousse</div><div class="chap-t">Ce n’est pas écrit</div></div></div>
+      <p>${md(BASCULE.pousse)}</p>
+      <div class="lev-list">${BASCULE.levers.map(l => `<label class="lev"><input type="checkbox" value="${l.id}"><span><b>${esc(l.t)}</b><small>${esc(l.d)}</small></span></label>`).join('')}</div>
+      <div class="err"></div>
+      <div class="row end"><button class="btn big b2">Activer ces leviers ➜</button></div></div>`, { title: 'Les leviers', icon: '🌱', wide: true, closable: false });
+    m2.body.querySelector('.b2').addEventListener('click', () => {
+      const v = [...m2.body.querySelectorAll('.lev input:checked')].map(x => x.value);
+      if (v.length !== 2) { m2.body.querySelector('.err').textContent = 'Choisis exactement deux leviers.'; return; }
+      m2.close(v);
+    });
+    const levers = await m2.done;
+    const before = Math.round(H.v);
+    heat(g, -12, { silent: true }); g.heatPending = 0;
+    audio.sfx('grow');
+    const m3 = modal(`<div class="bascule">
+      ${chartHtml(true)}
+      <p>${md(BASCULE.after)}</p>
+      <div class="ha-delta">Surchauffe : ${before} % → <b>${Math.round(H.v)} %</b></div>
+      <div class="row end"><button class="btn big b3">Reprendre la route ➜</button></div></div>`, { title: 'La courbe peut plier', icon: '📉', wide: true, closable: false });
+    m3.body.querySelector('.b3').addEventListener('click', () => m3.close(true)); await m3.done;
+    S.tracker.bascule = { levers, at: Date.now() };
+    logEvent(S, 'bascule', { levers });
+    g.save();
+  } finally { g.busy--; }
 }

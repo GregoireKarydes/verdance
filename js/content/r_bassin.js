@@ -7,7 +7,7 @@ import { BOUNDARIES } from './common.js';
 export const NPCS = {
   neva: { id: 'neva', name: 'Observatrice Néva', look: look('#4a3a8a', '#1a1a3a', { hairStyle: 2, glasses: true, robe: '#3a2a6a' }), inv: ['M1-27', 'M1-55'],
     talk: [
-      { if: '!flag:neva_1', mark: 'quest', say: ['Bienvenue au Bassin des 9 Sceaux. Ce lac était plein, autrefois.', 'Les neuf obélisques représentent les **9 limites planétaires** définies par Johan Rockström et son équipe : les seuils à ne pas franchir pour que la Terre reste un espace sûr pour l’humanité.', 'Regarde d’abord la **pierre de projection**, au nord-est. Ensuite, examine chaque obélisque.'], act: ['flag:neva_1', 'step:main_bassin:1'] },
+      { if: '!flag:neva_1', mark: 'quest', say: ['Avant, je comptais les poissons de ce lac. Maintenant, je compte les limites franchies.', 'Bienvenue au Bassin des 9 Sceaux. Ce lac était plein, autrefois.', 'Les neuf obélisques représentent les **9 limites planétaires** définies par Johan Rockström et son équipe : les seuils à ne pas franchir pour que la Terre reste un espace sûr pour l’humanité.', 'Regarde d’abord la **pierre de projection**, au nord-est. Ensuite, examine chaque obélisque.'], act: ['flag:neva_1', 'step:main_bassin:1'] },
       { if: 'step:main_bassin==1', say: ['La pierre de projection est au nord-est du Bassin.'] },
       { if: 'step:main_bassin==2', say: ['Examine les neuf obélisques autour du lac asséché. Combien sont fissurés ?'] },
       { if: 'step:main_bassin==3', mark: 'quest', say: ['Sept limites sur neuf franchies… Pour ouvrir l’Observatoire, il me faut l’accord du bourg, à l’ouest. Mais ses trois chefs passent leur temps à se renvoyer la faute.', 'Réconcilie-les au **piédestal du Tribunal**.'] },

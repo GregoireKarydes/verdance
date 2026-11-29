@@ -141,6 +141,13 @@ Ils apparaissent sur l’écran de fin, dans l’onglet **📚 Ressources** du m
 - **La Surchauffe** : une jauge sous la Verdance. Elle monte avec le temps de jeu actif et les erreurs, et baisse avec les bonnes réponses, les énigmes, les missions et les Graines-Mères. À 50, 70, 85 et 100 %, une alerte présente un **fait réel sourcé** (le choc), un **choix d’action** (le levier) et la **preuve** que ce levier marche. Au-delà de 45 %, l’écran rougit ; à 85 %, des coupures de réseau apparaissent. Elle n’entre pas dans la note. Réglages et alertes : `js/content/surchauffe.js`.
 - Mode enseignant : boutons « Surchauffe +20 », « Déclencher une alerte », « Surchauffe figée ». Le bilan PDF indique le miroir et le parcours de Surchauffe.
 
+### Témoins, espoirs et bascule
+
+- **Témoins** : à la première entrée dans une région, une personne raconte ce qu’elle a vécu (inondations au Pakistan, coraux blanchis, mine de cobalt à Kolwezi, câble coupé aux Tonga, eau des centres de données à The Dalles, turbines à gaz de l’IA à Memphis, décharge d’Accra, PC abandonnés à la fin de Windows 10). Personnages fictifs, situations réelles, avec le fait et sa source. Le guide de la région y fait ensuite écho.
+- **Espoirs chiffrés** : la synthèse de chaque Graine-Mère se termine par une réussite réelle (« Ça marche déjà »), sourcée.
+- **La bascule** : après la 4e Graine-Mère, l’Omnium montre la trajectoire de l’empreinte du numérique (+45 % en 2030, presque ×3 en 2050, ADEME-Arcep). La Surchauffe monte, puis l’élève active deux leviers et voit la courbe plier (−16 % possible en 2030).
+- Contenu modifiable : `js/content/temoins.js`.
+
 ### Rappels espacés après chaque Graine-Mère
 
 Après la synthèse « Ce que tu as appris » d’une région, Pousse pose **3 questions vrai/faux sur la région précédente** (le Village pour la première graine). Il pioche d’abord dans les idées reçues ratées en combat. Une erreur de rappel revient au rappel suivant (« revanche »). Les questions viennent des `STATEMENTS` de chaque région, il n’y a rien à rédiger en plus. Le score des rappels figure dans le bilan PDF.
