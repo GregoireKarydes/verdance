@@ -20,8 +20,8 @@ export const CONFIG = {
    * Déposez les fichiers dans le dossier ressources/ et ajoutez-les ici.
    */
   resources: [
-    { icon: '📘', title: 'Cours complet Green IT', file: 'ressources/Verdance-cours-Green-IT.pdf',
-      desc: 'Tout le contenu du jeu en un seul document (96 pages) : fiches du Codex, graphiques, idées reçues, exercices corrigés, missions terrain.' },
+    { icon: '📘', title: 'Cours complet Green IT', file: 'ressources/Cours-Green-IT.pdf',
+      desc: 'Le support de cours complet (72 pages), à lire indépendamment du jeu : notions et chiffres clés sourcés, vidéos avec repères horaires, activités pratiques, exercices et réponses commentées.' },
     { icon: '🎯', title: 'Projet d’évaluation — Challenge « Green Campus & Sobriété numérique »', file: 'ressources/Projet-evaluation-Green-IT-M2.pdf',
       desc: 'Le projet à réaliser en groupe pour l’évaluation finale du cours.' },
   ],

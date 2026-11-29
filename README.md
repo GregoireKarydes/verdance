@@ -120,10 +120,17 @@ Le monde de Verdance a été brûlé par l’Omnium, une machine-monde gloutonne
 - Un lien « 📘 Guide des solutions » apparaît dans l’aide du jeu (touche **H**). Pour le masquer, mettez `solutionsLink: ''` dans `config.js`.
 - Attention : le dépôt étant public, ce fichier l’est aussi. Le suivi reste juste : une énigme réussie après plusieurs essais rapporte moins qu’une réussite au premier essai.
 
+### Le support de cours PDF (`ressources/Cours-Green-IT.pdf`)
+
+Un cours autonome, qui se lit sans le jeu : 4 modules, 9 chapitres, vidéos avec liens cliquables et repères horaires, activités pratiques, exercices et réponses commentées. Il est **généré** à partir du contenu du jeu (`js/content/`) et d’un fichier d’édition propre au cours (`tools/cours-edition.mjs` : titres, objectifs, consignes, réécritures).
+
+- Régénérer après une modification du contenu : `node tools/gen-cours.mjs` (avec `npm i playwright` pour produire directement le PDF ; sinon, ouvrir `tools/out/cours-green-it.html` dans Chrome › Imprimer › PDF).
+- Un contrôle bloque la génération si une formulation liée au jeu ou au tutoiement subsiste (`tools/out/nettoyage.log` liste ce qui a été retiré).
+
 ### Ressources de fin de jeu
 
 À la fin du jeu, l’élève débloque les documents listés dans `config.js › resources` (dossier `ressources/`) :
-- **Cours complet Green IT** (`ressources/Verdance-cours-Green-IT.pdf`) ;
+- **Cours complet Green IT** (`ressources/Cours-Green-IT.pdf`) ;
 - **Projet d’évaluation** « Green Campus & Sobriété numérique » (`ressources/Projet-evaluation-Green-IT-M2.pdf`).
 
 Ils apparaissent sur l’écran de fin, dans l’onglet **📚 Ressources** du menu (verrouillé avant la fin) et sur l’écran-titre. L’enseignant y accède sans jouer : `?prof` ou *Options › Mode enseignant* sur l’écran-titre, ou en haut de `correction.html`. Pour remplacer un document, gardez le même nom de fichier.
