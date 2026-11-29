@@ -19,7 +19,7 @@ function unlock() { if ($('#code').value === CONFIG.teacherCode) { $('#lock').re
 function renderRes() {
   const list = CONFIG.resources || [];
   $('#res').innerHTML = `<h4>📚 Ressources du cours (débloquées pour les élèves à la fin du jeu)</h4>` +
-    list.map(r => `<div class="row">${r.icon || '📄'} <b>${esc(r.title)}</b> <a class="btn small" href="${esc(r.file)}" download>⬇ Télécharger</a><a class="btn small ghost" href="${esc(r.file)}" target="_blank" rel="noopener">Ouvrir ↗</a></div>`).join('');
+    `<div class="row">🎤 <b>Débrief de fin de journée</b> <a class="btn small" href="debrief.html" target="_blank" rel="noopener">Ouvrir les slides ↗</a></div>` + list.map(r => `<div class="row">${r.icon || '📄'} <b>${esc(r.title)}</b> <a class="btn small" href="${esc(r.file)}" download>⬇ Télécharger</a><a class="btn small ghost" href="${esc(r.file)}" target="_blank" rel="noopener">Ouvrir ↗</a></div>`).join('');
 }
 
 const drop = $('#drop');

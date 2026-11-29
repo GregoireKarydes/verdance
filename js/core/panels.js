@@ -13,7 +13,7 @@ import { RW, RH, regionOrigin } from './world.js';
 import { buildReport, reportPdf, downloadBlob, reportFileName } from './report.js';
 import { listReports, storeReport, saveSettings, deleteReport } from './state.js';
 import { input } from './input.js';
-import { resourcesHtml, resourcesUnlocked, openResources } from './resources.js';
+import { resourcesHtml, resourcesUnlocked, openResources, debriefLink } from './resources.js';
 
 const TABS = [['inventory', '🎒 Inventaire'], ['journal', '📜 Journal'], ['map', '🗺 Carte'], ['codex', '📖 Codex'], ['report', '📄 Mon bilan'], ['resources', '📚 Ressources'], ['options', '⚙ Options']];
 const REG_ORDER = ['village', 'steppe', 'bassin', 'mines', 'marais', 'citadelle', 'desert', 'decharge', 'forge', 'sanctuaire'];
@@ -155,7 +155,7 @@ function tabCodex(g, el) {
 // ---------------------------------------------------------------- Ressources
 function tabResources(g, el) {
   if (resourcesUnlocked(g.state, g.teacher)) {
-    el.innerHTML = `<p>${g.teacher && !g.state.ended ? '🧑‍🏫 Accès enseignant. ' : ''}Les documents du cours, à garder pour réviser et pour préparer ton projet.</p>${resourcesHtml()}`;
+    el.innerHTML = `<p>${g.teacher && !g.state.ended ? '🧑‍🏫 Accès enseignant. ' : ''}Les documents du cours, à garder pour réviser et pour préparer ton projet.</p>${g.teacher ? debriefLink() : ''}${resourcesHtml()}`;
   } else {
     el.innerHTML = `<p>🔒 Ces documents s’ouvriront <b>à la fin du jeu</b>, quand Verdance sera reverdie.</p>
       <div class="res-list">${(CONFIG.resources || []).map(r => `<div class="res-item locked"><div class="res-ico">🔒</div><div class="res-txt"><b>${esc(r.title)}</b></div></div>`).join('')}</div>`;
@@ -247,7 +247,7 @@ function tabTeacher(g, el, m, app) {
       <button class="btn small t-all-seeds">8 graines (accès boss)</button>
     </div>
     <h3>Contenu</h3>
-    <div class="row wrap"><button class="btn small t-cover">Couverture de l’inventaire (IDs)</button> <a class="btn small ghost" href="correction.html" target="_blank">Ouvrir correction.html ↗</a></div>
+    <div class="row wrap"><button class="btn small t-cover">Couverture de l’inventaire (IDs)</button> <a class="btn small ghost" href="correction.html" target="_blank">Ouvrir correction.html ↗</a> <a class="btn small ghost" href="debrief.html" target="_blank">🎤 Débrief de fin de journée ↗</a></div>
     <div class="t-out"></div>`;
   el.querySelectorAll('.tp').forEach(b => b.addEventListener('click', () => {
     const R = REGIONS[b.dataset.r], o = regionOrigin(b.dataset.r);

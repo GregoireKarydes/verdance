@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verdance — Débrief</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='7' y='9' width='2' height='6' fill='%236b4a2b'/%3E%3Ccircle cx='8' cy='6' r='5' fill='%234fbf4a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/game.css">
+  <style>
+    html, body { overflow: hidden; }
+    #lock { max-width: 440px; margin: 14vh auto; }
+    #deck { position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; background: radial-gradient(ellipse at 50% 35%, #1d3a22 0%, #10200f 55%, #0a0806 100%); }
+    #deck.hidden, .hidden { display: none !important; }
+    .stage { display: grid; grid-template-columns: 1fr; overflow: hidden; }
+    #deck.with-notes .stage { grid-template-columns: 1fr minmax(320px, 34%); }
+    .slide { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 4vh 6vw; }
+    .s-icon { font-size: clamp(48px, 9vh, 110px); line-height: 1; margin-bottom: 2vh; }
+    .s-kicker { font: 800 clamp(13px, 2.1vh, 22px) "Courier New", monospace; letter-spacing: .25em; text-transform: uppercase; color: var(--gold); margin-bottom: 2vh; }
+    .s-q { font-weight: 900; font-size: clamp(28px, 6.4vh, 76px); line-height: 1.15; color: #fff; text-shadow: 0 4px 0 #0c2a10; max-width: 22ch; }
+    .s-sub { margin-top: 3vh; font-size: clamp(16px, 2.8vh, 30px); color: #cfe3d2; max-width: 40ch; }
+    .s-proj { margin-top: 3vh; }
+    .timer { margin-top: 3vh; font: 900 clamp(32px, 8vh, 90px) "Courier New", monospace; color: #9aff7a; }
+    .timer.done { color: var(--red); animation: blink 1s steps(2) infinite; }
+    @keyframes blink { 50% { opacity: .3; } }
+    .notes { background: #1d1712; border-left: 3px solid var(--green2); overflow: auto; padding: 18px 20px; font-size: 15px; }
+    .notes h3 { margin: 0 0 4px; color: var(--gold); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+    .notes .say { background: #f4ead8; color: #2a1e14; border-radius: 8px; padding: 10px 12px; margin: 6px 0 14px; font-size: 16px; line-height: 1.45; }
+    .notes ul { margin: 4px 0 14px; padding-left: 1.2em; } .notes li { margin: .3em 0; }
+    .notes .meta { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+    .notes .next { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; color: var(--muted); font-size: 13px; }
+    .bar { display: flex; gap: 6px; align-items: center; padding: 8px 12px; background: #0d0a08cc; border-top: 2px solid #2a211a; flex-wrap: wrap; }
+    .bar .sp { flex: 1; }
+    .dots { display: flex; gap: 5px; } .dots i { width: 10px; height: 10px; border-radius: 2px; background: #3a3128; } .dots i.on { background: var(--green); } .dots i.past { background: #2f6a38; }
+    .count { color: var(--muted); font-size: 13px; min-width: 4em; text-align: center; }
+    .keys { color: var(--muted); font-size: 12px; }
+    /* Vue animateur (fenêtre séparée) */
+    body.presenter #deck .stage { grid-template-columns: minmax(280px, 38%) 1fr !important; }
+    body.presenter .slide { padding: 2vh 2vw; } body.presenter .s-q { font-size: clamp(18px, 3.4vh, 34px); } body.presenter .s-icon { font-size: 40px; } body.presenter .s-sub { font-size: 15px; }
+    body.presenter .notes { font-size: 17px; } body.presenter .notes .say { font-size: 19px; }
+    /* Fiche animateur imprimable */
+    #sheet { display: none; }
+    @media print {
+      html, body { overflow: visible; background: #fff; color: #111; }
+      #deck, #lock, .modal-wrap { display: none !important; }
+      #sheet { display: block; font: 11pt/1.45 system-ui, sans-serif; }
+      #sheet h1 { font-size: 20pt; margin: 0 0 4pt; } #sheet h2 { font-size: 13pt; margin: 14pt 0 2pt; color: #2f8a3e; page-break-after: avoid; }
+      #sheet .card { page-break-inside: avoid; border-top: 1px solid #ccc; padding-top: 6pt; }
+      #sheet .q { font-weight: 800; font-size: 12pt; white-space: pre-line; }
+      #sheet .say { background: #f2f2f2; padding: 6pt 8pt; border-left: 3pt solid #2f8a3e; margin: 4pt 0; }
+      #sheet .m { color: #555; font-size: 9.5pt; }
+    }
+  </style>
+</head>
+<body>
+  <div id="lock" class="modal"><div class="mhead"><div class="mtitle">🎤 Débrief de fin de journée</div></div><div class="mbody">
+    <p>Saisissez le code enseignant pour ouvrir les slides du débrief.</p>
+    <div class="row"><input type="password" id="code" autofocus autocomplete="off"><button class="btn" id="go">Entrer</button></div><div class="err" id="err"></div>
+  </div></div>
+
+  <div id="deck" class="hidden">
+    <div class="stage"><div class="slide" id="slide"></div><div class="notes hidden" id="notes"></div></div>
+    <div class="bar">
+      <button class="btn small ghost" id="prev" title="Précédent (←)">←</button>
+      <span class="count" id="count"></span>
+      <button class="btn small" id="next" title="Suivant (→ ou Espace)">→</button>
+      <div class="dots" id="dots"></div>
+      <span class="sp"></span>
+      <span class="keys">N notes · T minuteur · F plein écran</span>
+      <button class="btn small ghost" id="b-notes">📝 Notes</button>
+      <button class="btn small ghost" id="b-timer">⏱ Minuteur</button>
+      <button class="btn small ghost" id="b-pres" title="Ouvre une 2e fenêtre avec vos notes, à garder sur votre écran pendant que la salle voit les slides">🖥 Vue animateur</button>
+      <button class="btn small ghost" id="b-docs">📚 Documents</button>
+      <button class="btn small ghost" id="b-print">🖨 Fiche animateur</button>
+      <button class="btn small ghost" id="b-full">⛶</button>
+    </div>
+  </div>
+  <div id="sheet"></div>
+  <div id="modal-layer"></div>
+  <script type="module" src="js/debrief.js"></script>
+</body>
+</html>

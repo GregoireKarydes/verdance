@@ -18,6 +18,9 @@ import { INVENTORY_IDS } from './inventory.js';
 import * as story from './story.js';
 
 const R = [village, steppe, bassin, mines, marais, citadelle, desert, decharge, forge, sanctuaire];
+const R_IDS = ['village', 'steppe', 'bassin', 'mines', 'marais', 'citadelle', 'desert', 'decharge', 'forge', 'sanctuaire'];
+// région d'origine de chaque idée reçue (fichier r_*.js), utilisée par les rappels espacés
+R.forEach((r, i) => (r.STATEMENTS || []).forEach(st => { st.home = R_IDS[i]; }));
 const merge = key => Object.assign({}, ...R.map(r => r[key] || {}));
 
 const QUESTS_LIST = R.flatMap(r => r.QUESTS || []);

@@ -128,6 +128,19 @@ Le monde de Verdance a été brûlé par l’Omnium, une machine-monde gloutonne
 
 Ils apparaissent sur l’écran de fin, dans l’onglet **📚 Ressources** du menu (verrouillé avant la fin) et sur l’écran-titre. L’enseignant y accède sans jouer : `?prof` ou *Options › Mode enseignant* sur l’écran-titre, ou en haut de `correction.html`. Pour remplacer un document, gardez le même nom de fichier.
 
+### Rappels espacés après chaque Graine-Mère
+
+Après la synthèse « Ce que tu as appris » d’une région, Pousse pose **3 questions vrai/faux sur la région précédente** (le Village pour la première graine). Il pioche d’abord dans les idées reçues ratées en combat. Une erreur de rappel revient au rappel suivant (« revanche »). Les questions viennent des `STATEMENTS` de chaque région, il n’y a rien à rédiger en plus. Le score des rappels figure dans le bilan PDF.
+
+### Débrief de fin de journée (`debrief.html`)
+
+Des slides d’**échange uniquement** (aucun contenu de cours) pour clore la journée en 45 à 60 minutes : météo, surprises, avant/après, discussion à deux, engagements, idées pour l’école, lancement du projet. Chaque slide a des **notes d’animation** (ce qu’on dit, comment relancer, que faire si personne ne parle) : un animateur sans connaissance en Green IT peut le mener.
+- Accès : `debrief.html` + code enseignant, ou via les ressources en mode enseignant et `correction.html`.
+- Clavier : ← → pour naviguer, **N** pour les notes, **T** pour le minuteur, **F** pour le plein écran.
+- **🖥 Vue animateur** : une 2e fenêtre avec les notes, synchronisée, pour votre écran pendant que la salle voit les slides.
+- **🖨 Fiche animateur** : version imprimable (4 pages).
+- Contenu modifiable dans `js/content/debrief.js`.
+
 ## 4. Corriger avec `correction.html`
 
 1. Ouvrez `correction.html` et saisissez le `teacherCode`.

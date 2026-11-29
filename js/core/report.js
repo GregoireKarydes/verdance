@@ -46,6 +46,7 @@ export function buildReport(S, game) {
     hints: T.hintsUsed,
     fresque: T.puzzles.fresque_verdance ? { done: !!T.puzzles.fresque_verdance.success, errors: (T.puzzles.fresque_verdance.details || {}).errors || 0, reflection: (T.puzzles.fresque_verdance.details || {}).reflection || '' } : null,
     commitment: T.commitment || null,
+    recall: Object.entries(T.recall || {}).map(([r, x]) => ({ after: r, prev: x.prev, ok: x.ok, n: x.items.length, items: x.items.map(i => ({ id: i.id, ok: i.ok, t: (CONTENT.STATEMENTS.find(s => s.id === i.id) || {}).t || i.id })) })),
   };
   rep.score = computeScore(rep);
   rep.signature = sign(rep);
@@ -154,6 +155,7 @@ export function reportPdf(rep) {
   const t = rep.time;
   para(`Temps de jeu total : ${fmtDuration(t.totalMs)} (dont inactivité > 2 min : ${fmtDuration(t.idleMs)}). Verdance : ${rep.verdance} %. Graines-Mères : ${rep.seeds.length} / 8. Exploration : ${rep.exploration.rate} %. Secrets : ${rep.exploration.secrets} / ${rep.exploration.secretsTotal}. Codex : ${rep.exploration.codex} / ${rep.exploration.codexTotal} fragments.`);
   para(`Combat : ${rep.combat.kills} créatures vaincues · parades de vérité ${rep.combat.parryOk} réussies / ${rep.combat.parryKo} ratées · défis d’élite ${rep.combat.eliteOk} / ${rep.combat.eliteOk + rep.combat.eliteKo} · évanouissements ${rep.combat.deaths}. Indices utilisés : ${rep.hints}.`);
+  if (rep.recall && rep.recall.length) { const ok = rep.recall.reduce((a, x) => a + x.ok, 0), n = rep.recall.reduce((a, x) => a + x.n, 0); para(`Rappels espacés (après chaque Graine-Mère) : ${ok} / ${n} bonnes réponses.${rep.recall.some(x => x.ok < x.n) ? ' Ratées : ' + rep.recall.flatMap(x => x.items.filter(i => !i.ok).map(i => '« ' + i.t + ' »')).join(' ; ') + '.' : ''}`); }
   const d = rep.dialogues;
   para(`Dialogues : ${d.bubbles} bulles, dont ${d.read} lues et ${d.skimmed} passées rapidement. PNJ rencontrés : ${d.npcs} / ${d.npcTotal}.`);
   y += 4;

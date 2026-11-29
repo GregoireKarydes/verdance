@@ -22,7 +22,12 @@ export function resourcesHtml() {
   }).join('')}</div>`;
 }
 
+/** Bouton vers les slides du débrief de fin de journée (enseignant). */
+export function debriefLink() {
+  return `<div class="res-item"><div class="res-ico">🎤</div><div class="res-txt"><b>Débrief de fin de journée</b><div class="muted small">Slides d’échange avec les élèves, avec vos notes d’animation (aucune connaissance requise).</div><div class="row"><a class="btn small" href="debrief.html" target="_blank" rel="noopener">Ouvrir le débrief ↗</a></div></div></div>`;
+}
+
 /** Fenêtre « Ressources ». */
 export function openResources(teacher = false) {
-  return modal(`${teacher ? '<p class="muted">🧑‍🏫 Accès enseignant.</p>' : ''}${resourcesHtml()}`, { title: 'Ressources du cours', icon: '📚', wide: true });
+  return modal(`${teacher ? `<p class="muted">🧑‍🏫 Accès enseignant.</p>${debriefLink()}` : ''}${resourcesHtml()}`, { title: 'Ressources du cours', icon: '📚', wide: true });
 }

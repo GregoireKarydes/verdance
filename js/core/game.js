@@ -213,6 +213,58 @@ export class Game {
       <div class="row end"><button class="btn big c-ok">Je retiens ✓</button></div></div>`, { title: 'Pousse résume', icon: '🌱', wide: true });
     m.body.querySelector('.c-ok').addEventListener('click', () => m.close(true));
     await m.done;
+    await this.recallQuiz(reg);
+  }
+  /** Région « précédente » pour le rappel espacé : la graine replantée juste avant, sinon le village. */
+  recallRegion(reg) {
+    const order = Object.entries(this.state.seeds).filter(([r]) => r !== reg).sort((a, b) => a[1] - b[1]).map(([r]) => r);
+    return order.length ? order[order.length - 1] : 'village';
+  }
+  /** 3 idées reçues de la région précédente : d'abord celles ratées en combat, puis celles jamais vues. */
+  recallPick(prev, n = 3) {
+    const T = this.state.tracker.statements, R = this.state.tracker.recall || {};
+    const last = {}; Object.values(R).sort((a, b) => a.at - b.at).forEach(x => x.items.forEach(i => { last[i.id] = i.ok; }));
+    const asked = new Set(Object.keys(last));
+    // « revanche » : une idée reçue ratée lors d'un rappel précédent revient en premier
+    const retry = CONTENT.STATEMENTS.filter(st => last[st.id] === false);
+    const first = retry.length ? [retry[Math.floor(Math.random() * retry.length)]] : [];
+    const rank = st => { const t = T[st.id]; if (t && t.ko > 0) return 0; if (!t) return 1; return 2; };
+    const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+    const pool = r => shuffle(CONTENT.STATEMENTS.filter(st => st.home === r && !asked.has(st.id))).sort((a, b) => rank(a) - rank(b));
+    let picked = first.concat(pool(prev).slice(0, n - first.length));
+    if (picked.length < n) { // compléter avec les régions plus anciennes
+      const older = ['village', ...Object.entries(this.state.seeds).sort((a, b) => a[1] - b[1]).map(([r]) => r)].filter(r => r !== prev && r !== this._recallFor).reverse();
+      for (const r of older) { if (picked.length >= n) break; picked = picked.concat(pool(r).filter(st => !picked.includes(st)).slice(0, n - picked.length)); }
+    }
+    return picked;
+  }
+  /** Rappel espacé : 3 questions vrai/faux sur la région précédente, après la synthèse. */
+  async recallQuiz(reg) {
+    if (globalThis.__AUTO) return;
+    const S = this.state; S.tracker.recall = S.tracker.recall || {};
+    if (S.tracker.recall[reg]) return;
+    const prev = this.recallRegion(reg); this._recallFor = reg; const qs = this.recallPick(prev); if (!qs.length) return;
+    const prevName = REGIONS[prev] ? REGIONS[prev].name : prev;
+    const retry = new Set(Object.values(S.tracker.recall).flatMap(x => x.items).filter(i => !i.ok).map(i => i.id));
+    const items = [];
+    for (let i = 0; i < qs.length; i++) {
+      const st = qs[i];
+      const m = modal(`<div class="recall">
+        <div class="chap-head">${this.pousseImg(48)}<div><div class="chap-k">Rappel ${i + 1} / ${qs.length} — ${retry.has(st.id) ? 'revanche : tu t’étais trompé·e sur celle-ci' : 'souviens-toi de ' + esc(REGIONS[st.home] ? REGIONS[st.home].name : prevName)}</div><div class="chap-t">Vrai ou faux ?</div></div></div>
+        <div class="learn-q">« ${esc(st.t)} »</div>
+        <div class="row center"><button class="btn big r-v" data-v="1">✔ Vrai</button><button class="btn big ghost r-f" data-v="0">✗ Faux</button></div></div>`, { title: 'Pousse vérifie', icon: '🌱', wide: true, closable: false });
+      m.body.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => m.close(b.dataset.v === '1')));
+      const ans = await m.done; const ok = ans === st.v;
+      audio.sfx(ok ? 'quest' : 'wrong');
+      items.push({ id: st.id, ok, answer: ans, region: st.home });
+      const ts = S.tracker.statements[st.id] || (S.tracker.statements[st.id] = { seen: 0, ok: 0, ko: 0 }); ts.seen++; ok ? ts.ok++ : ts.ko++;
+      await this.learnCard(ok, `« ${st.t} » → **${st.v ? 'VRAI' : 'FAUX'}**`, st.x);
+    }
+    const good = items.filter(x => x.ok).length;
+    S.tracker.recall[reg] = { prev, items, ok: good, at: Date.now() };
+    logEvent(S, 'recall', { region: reg, prev, ok: good, n: items.length });
+    toast(good === items.length ? `🧠 Rappel parfait : ${good} / ${items.length}. Ça s’ancre !` : `🧠 Rappel : ${good} / ${items.length}. Les erreurs reviendront plus tard pour s’ancrer.`, good === items.length ? 'good' : 'info', 4500);
+    this.save();
   }
   /** Carte d'explication après une parade ou un défi (pour apprendre de chaque réponse). */
   async learnCard(ok, statement, explain) {
