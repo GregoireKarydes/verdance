@@ -372,3 +372,14 @@ a.btn { display: inline-block; text-decoration: none; }
 .lev { display: flex; gap: .6em; align-items: flex-start; background: #241c15; border: 2px solid #4a3b2e; border-radius: 8px; padding: .5em .7em; cursor: pointer; }
 .lev:has(input:checked) { border-color: var(--green); background: #1d2a1f; }
 .lev small { display: block; color: var(--muted); }
+
+/* Outils en direct */
+.live-big { display: flex; gap: .8em; justify-content: center; flex-wrap: wrap; margin: .6em 0; }
+.live-big > div { background: #1d2a1f; border: 2px solid var(--green2); border-radius: 8px; padding: .5em .9em; text-align: center; min-width: 150px; }
+.live-big b { display: block; font-size: 1.9em; color: var(--green); } .live-big small { color: var(--muted); }
+.mixbar { display: flex; height: 18px; border-radius: 6px; overflow: hidden; margin: .6em 0 .3em; }
+.mixleg { display: flex; flex-wrap: wrap; gap: .3em .9em; font-size: .85em; color: var(--muted); }
+.mixleg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: .3em; vertical-align: middle; }
+.ha-opts .btn.good { border-color: var(--green); }
+.gw-res { border-radius: 8px; padding: .6em .8em; margin: .6em 0; font-size: 1.05em; }
+.gw-res.green { background: #142a1a; border: 1px solid #2f8a3e; } .gw-res.grey { background: #2a2a2a; border: 1px solid #666; }

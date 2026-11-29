@@ -27,6 +27,7 @@ export const NPCS = {
       { if: '!quest:qs_empreinte', mark: 'quest', say: ['J’ai parcouru tout Verdance… et j’ai calculé ce que pesait chacun de mes pas. Un·e habitant·e de France émet en moyenne **8,2 tonnes de CO₂e par an** (estimation 2024).', 'Pour respecter l’Accord de Paris, il faudrait viser environ **2 tonnes** en 2050. Le numérique, lui, représente environ **4 %** de l’empreinte française.', 'Et toi, combien pèses-tu ? Fais le calcul et reviens me voir.'], act: ['quest:qs_empreinte', 'codex:deux_tonnes', 'mission:ngc'] },
       { if: 'step:qs_empreinte==0', mark: 'quest', say: ['Alors, ce calcul ?'], act: ['mission:ngc'] },
       { if: 'step:qs_empreinte==1&!done:qs_empreinte', mark: 'quest', say: ['Merci. Et maintenant : quel serait ton premier levier ?'], act: ['open:q2_levier'] },
+      { if: 'done:qs_empreinte&!flag:prop_impactco2', mark: 'quest', say: ['Les tonnes, les kilos… c’est abstrait. L’ADEME a un **comparateur** qui rend tout ça concret. Essaie-le avec un appareil numérique.'], act: ['mission:impactco2', 'flag:prop_impactco2'] },
       { say: ['Chaque tonne compte. Et en tant que futur·e manager IT, tu en pilotes bien plus que la tienne.'] },
     ] },
   f_alim: { id: 'f_alim', name: 'Fermière Céréale', look: look('#8a6a2a', '#c8a050', { hat: 'cap', hatColor: '#d8c070' }), inv: ['M1-32'],

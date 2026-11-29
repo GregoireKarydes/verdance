@@ -14,6 +14,7 @@ import { REGIONS, GATES, DUNGEONS, CAVES, GRID } from '../content/world.js';
 import { MOBS } from '../content/mobs.js';
 import { CONTENT } from '../content/index.js';
 import { CONFIG } from '../content/config.js';
+import { liveEco2mix, liveGreenCheck } from './live.js';
 import { heat, heatTick, drawHeatHUD, drawHeatOverlay, heatEvent, heatIntro, heatState, mirrorBox, showWitness, hopeBox, bascule } from './tension.js';
 
 export const VW = 400, VH = 240;
@@ -568,6 +569,7 @@ export class Game {
       case 'puzzle': return this.runPuzzle(arg, ctx);
       case 'video': return this.showVideo(arg, ctx);
       case 'mission': return this.showMission(arg, ctx);
+      case 'live': return arg === 'eco2mix' ? liveEco2mix(this) : arg === 'greencheck' ? liveGreenCheck(this) : null;
       case 'open': return this.showOpen(arg, ctx);
       case 'mural': return this.showMural(arg, ctx);
       case 'script': return this.runScript(arg, ctx);
@@ -1163,6 +1165,7 @@ export class Game {
     for (let i = 0; i < 60; i++) this.particles.add({ x: sx + (Math.random() - 0.5) * 30, y: sy + (Math.random() - 0.5) * 20, vx: (Math.random() - 0.5) * 80, vy: -40 - Math.random() * 60, life: 2, max: 2, col: ['#9aff7a', '#fff', '#ffdd55', '#ff9ad0'][i % 4], size: 2, grav: 30 });
     setTimeout(() => audio.play(R.music, 1), 1500);
     await sleep(this.settings.reduceMotion ? 300 : 2400);
+    if (this.clearRegionMobs(region, true)) toast('🌿 Les créatures nées du gaspillage se dissipent : la région est apaisée.', 'good', 4500);
     await fanfare(creature('seed'), `${R.name} reverdit !`, `Graine-Mère replantée (${this.seedCount()} / 8). **+1 feuille de vie**. L’Arbre-Mère du village grandit…`);
     await this.showRecap(region);
     if (CONTENT.ON_SEED[region]) await this.runActions(CONTENT.ON_SEED[region], { region });
@@ -1278,7 +1281,8 @@ export class Game {
     const reg = this.region; if (!reg) return;
     const R = REGIONS[reg]; if (!R.mobs) return;
     if (reg === 'village' && !this.state.flags.tuto_fini && !this.state.flags.tuto_combat) return;
-    const max = Math.max(1, Math.round(R.mobs.max * (this.isGreen(reg) ? 0.5 : 1) * (this.easy() ? 0.6 : 1)));
+    if (this.isGreen(reg)) { this.clearRegionMobs(reg); return; } // région reverdie : plus aucune créature
+    const max = Math.max(1, Math.round(R.mobs.max * (this.easy() ? 0.6 : 1)));
     const p = this.player;
     // retrait des mobs lointains
     for (const e of this.entities) if (e instanceof Mob && !e.def.boss && !e.bossMinion && dist(e.x, e.y, p.x, p.y) > 360) e.dead = true;
@@ -1297,6 +1301,17 @@ export class Game {
       this.spawnMob(kind, x, y, { region: reg, elite });
       return;
     }
+  }
+  /** Dissipe les créatures d'une région reverdie (hors boss et donjons). */
+  clearRegionMobs(reg, fx = false) {
+    if (this.map.interior) return 0;
+    let n = 0;
+    for (const e of this.entities) if (e instanceof Mob && !e.dead && !e.def.boss && !e.bossMinion && (e.region === reg || !e.region)) {
+      e.dead = true; n++;
+      if (fx) this.particles.burst(e.x, e.y - 6, '#9aff7a', 14, 60, 0.8, 40);
+    }
+    this.entities = this.entities.filter(e => !(e instanceof Bubble) || e.reflected);
+    return n;
   }
   onMobKilled(m) {
     const S = this.state; S.tracker.combat.kills++;

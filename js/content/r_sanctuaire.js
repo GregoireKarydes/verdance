@@ -12,6 +12,7 @@ export const NPCS = {
       { if: 'step:main_sanctuaire==3', mark: 'quest', say: ['Bien. Interprète ta mesure, et propose des actions. Ensuite, je t’ouvrirai le **Sceau de l’Index**.'], act: ['open:q11_mesure'] },
       { if: 'flag:omnium_vaincu&!done:main_sanctuaire', mark: 'quest', say: ['L’Omnium attend son nouveau programme. Rédige ton plan d’action.'], act: ['open:q12_plan'] },
       { if: '!flag:omnium_vaincu', say: ['Le Sceau de l’Index est au nord. Au fond… l’Omnium. Il te faut les **8 Graines-Mères** ({seeds}/8).'] },
+      { if: 'done:main_sanctuaire&!flag:prop_enroads', mark: 'quest', say: ['Une dernière épreuve, la plus grande : le simulateur climatique du **MIT**. Des chefs d’État s’y sont essayés. À ton tour de diriger le monde.'], act: ['mission:enroads', 'flag:prop_enroads'] },
       { say: ['Mesurer, agir, mesurer encore. C’est un cycle sans fin, et c’est très bien ainsi.'] },
     ] },
   kpi: { id: 'kpi', name: 'Kapi l’Indicateur', kind: 'robot', inv: ['M4-13', 'M4-04', 'M4-06'],

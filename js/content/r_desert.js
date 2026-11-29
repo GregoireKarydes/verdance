@@ -48,6 +48,7 @@ export const NPCS = {
     talk: [
       { if: '!quest:qs_prompt', mark: 'quest', say: ['J’envoyais cent requêtes par jour à Gargantua… souvent pour rien. Aide-moi à adopter des **usages sobres** de l’IA !'], act: ['quest:qs_prompt', 'puzzle:prompt_sobre'] },
       { if: '!done:qs_prompt', mark: 'quest', say: ['On réessaie ?'], act: ['puzzle:prompt_sobre'] },
+      { if: 'done:qs_prompt&!flag:prop_ecologits', mark: 'quest', say: ['Tu sais quoi ? Une association a construit un calculateur qui estime ce que coûte **vraiment** une requête, modèle par modèle. Compare un gros et un petit modèle !'], act: ['mission:ecologits', 'flag:prop_ecologits'] },
       { say: ['Avant de demander à une IA, je me demande : est-ce que j’en ai vraiment besoin ?'] },
     ] },
 };

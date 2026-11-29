@@ -110,6 +110,24 @@ export const MISSIONS = {
     onDone: ['step:main_sanctuaire:2'] },
 };
 
+/** Missions terrain branchées sur des outils réels (ajoutées au parcours). */
+Object.assign(MISSIONS, {
+  impactco2: { title: 'Le comparateur carbone', link: 'https://impactco2.fr/outils/comparateur', linkLabel: 'Comparateur Impact CO₂ (ADEME)', inv: [],
+    intro: 'L’ADEME a créé un **comparateur** pour rendre les chiffres parlants. Choisis un usage numérique (un smartphone, un ordinateur, une heure de vidéo…) et compare-le à d’autres gestes du quotidien : repas, trajets, vêtements.',
+    fields: [{ q: 'Ce que tu as comparé', type: 'text' }, { q: 'L’équivalence qui t’a le plus surpris·e', type: 'text' }],
+    onDone: ['toast:Enregistré. Les ordres de grandeur, c’est ce qui reste quand on a tout oublié.'] },
+  ecologits: { title: 'Le vrai coût de mes requêtes', link: 'https://huggingface.co/spaces/genai-impact/ecologits-calculator', linkLabel: 'EcoLogits Calculator (GenAI Impact)', inv: [],
+    intro: 'L’association **GenAI Impact** a créé un calculateur qui estime l’énergie, les émissions et les ressources d’une requête selon le **modèle d’IA** et la longueur de la réponse. Compare un **grand modèle** et un **petit modèle** pour la même tâche.',
+    fields: [{ q: 'Les deux modèles comparés', type: 'text' }, { q: 'Combien de fois plus d’énergie pour le plus gros ?', unit: 'fois', ph: 'ex. 20' }, { q: 'Ce que tu en retiens pour tes usages', type: 'text', optional: true }],
+    feedback: v => { const k = parseFloat(String(v[1]).replace(',', '.')); if (isNaN(k)) return null; return k >= 2 ? `Un facteur **${k}** pour la même tâche : choisir le plus petit modèle suffisant, c’est l’un des leviers les plus simples de la sobriété numérique.` : 'Écart faible ici : la longueur de la réponse et le nombre de requêtes comptent alors davantage que le modèle.'; },
+    onDone: [] },
+  enroads: { title: 'Et si tu dirigeais le monde ?', link: 'https://www.climateinteractive.org/en-roads', linkLabel: 'Simulateur En-ROADS (MIT / Climate Interactive)', inv: [],
+    intro: '**En-ROADS** est le simulateur climatique du MIT et de Climate Interactive, utilisé par des décideurs du monde entier. Ouvre-le (passe-le en français), puis actionne les leviers : énergies, efficacité, prix du carbone, déforestation… **Essaie de rester sous +2 °C en 2100.**',
+    fields: [{ q: 'Réchauffement obtenu en 2100', unit: '°C', ph: 'ex. 1.9' }, { q: 'Les trois leviers qui ont le plus pesé', type: 'text' }],
+    feedback: v => { const t = parseFloat(String(v[0]).replace(',', '.')); if (isNaN(t)) return null; return t <= 1.6 ? `**${t} °C** : impressionnant. Il a fallu activer beaucoup de leviers en même temps, non ? C’est la leçon d’En-ROADS : aucun levier ne suffit seul.` : t <= 2 ? `**${t} °C** : sous les 2 °C de l’Accord de Paris. Combien de leviers as-tu dû combiner ?` : `**${t} °C** : au-delà de l’Accord de Paris. Le scénario de départ du simulateur dépasse +3 °C : chaque dixième de degré gagné compte. Tu peux réessayer !`; },
+    onDone: ['toast:Enregistré dans ton bilan. Aucun levier ne suffit seul : il faut les combiner, comme dans le numérique.'] },
+});
+
 /** Questions ouvertes (notées par l'enseignant). Modifiables librement. */
 export const QUESTIONS = {
   q1_holocene: { title: 'Q1 · Holocène et numérique', inv: ['M1-13'], q: 'Pourquoi la stabilité climatique de l’Holocène concerne-t-elle directement les infrastructures numériques ? Donne au moins deux exemples concrets.', context: 'Aïdan te tend une carotte de glace : « Explique-moi avec tes mots… »', onDone: ['step:main_steppe:4'] },

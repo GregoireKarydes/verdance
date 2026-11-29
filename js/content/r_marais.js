@@ -11,8 +11,9 @@ export const NPCS = {
       { if: 'step:main_marais==2', say: ['Va voir la **centrale**, à l’ouest : elle montre où part l’électricité du numérique.'] },
       { if: 'step:main_marais==3', say: ['Le passeur **Baud**, près de la centrale, connaît les réseaux mieux que personne.'] },
       { if: 'step:main_marais==4', mark: 'quest', say: ['Tu as compris la mécanique. Le Relais est verrouillé par un code… que je ne donne qu’aux gens qui agissent.', 'Dis-moi : quel usage numérique vas-tu réduire, toi ?'], act: ['open:q5_usage'] },
+      { if: 'step:main_marais>=5&!flag:live_eco2mix', mark: 'quest', say: ['Avant de partir : tu veux voir le **vrai** réseau électrique français, en ce moment même ? Mes capteurs sont branchés sur RTE.'], act: ['live:eco2mix', 'flag:live_eco2mix'] },
       { if: 'step:main_marais>=5&!seed:marais', say: ['Le **Relais** est ouvert, à l’est du marais. Attention aux vampires de veille… ils sont invisibles sans lumière.'] },
-      { say: ['Le réseau respire. On peut enfin débrancher ce qui ne sert à rien.'] },
+      { say: ['Le réseau respire. On peut enfin débrancher ce qui ne sert à rien.', 'Mes capteurs RTE restent allumés : regarde le réseau en direct quand tu veux.'], act: ['live:eco2mix'] },
     ] },
   baud: { id: 'baud', name: 'Passeur Baud', look: look('#2a5a6a', '#d8d8d8', { hairStyle: 3, beard: '#d8d8d8', hat: 'cap', hatColor: '#3a3a6a' }), inv: ['M2-28', 'M2-29', 'M2-14', 'M2-16', 'M2-31'],
     talk: [

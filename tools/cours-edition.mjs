@@ -141,6 +141,8 @@ export const VIDEO_INTEL_FIX = {
 /** Activités pratiques (réécrites pour le cours). */
 export const ACTIVITIES = {
   steppe: [
+    { title: 'Le comparateur carbone', link: 'https://impactco2.fr/outils/comparateur', linkLabel: 'Comparateur Impact CO₂ (ADEME)', time: '5 min',
+      text: 'Avec le comparateur de l’ADEME, comparez un usage numérique (un smartphone, un ordinateur, une heure de vidéo) à des gestes du quotidien : repas, trajets, vêtements. Quelle équivalence vous surprend le plus ?' },
     { title: 'Calculer votre empreinte carbone', link: 'https://nosgestesclimat.fr/', linkLabel: 'Nos Gestes Climat (ADEME)', time: '10 min',
       text: 'Calculez votre empreinte carbone personnelle avec le simulateur officiel de l’ADEME (anonyme). Notez votre total et votre premier poste d’émissions (transport, alimentation, logement, consommation…).\n\nRepères : moyenne française ≈ **8,2 t CO₂e/an** (estimation 2024, SDES) ; objectif compatible avec l’Accord de Paris ≈ **2 t** en 2050. Quel effort de réduction, en pourcentage, cela représente-t-il pour vous ?' },
     { title: 'Les eaux montantes', link: 'https://coastal.climatecentral.org/map/6/6.2374/45.6479/?theme=sea_level_rise&map_type=coastal_dem_comparison&basemap=roadmap&contiguous=true&elevation_model=best_available&forecast_year=2050&pathway=rcp45&percentile=p50&refresh=true&return_level=return_level_1&rl_model=coast_rp&slr_model=kopp_2014', linkLabel: 'Carte Climate Central (2050)', time: '5 min',
@@ -153,12 +155,24 @@ export const ACTIVITIES = {
       text: 'Comptez **tous** vos équipements numériques. Pensez aux angles morts : box Internet, décodeur, routeur ; montre, balance, ampoules connectées ; électroménager « intelligent » ; consoles et manettes ; appareils photo, enceintes Bluetooth ; vieux écrans et tablettes oubliés dans un tiroir.\n\nRepères : **~7** équipements par utilisateur dans le monde, **~11** en France (GreenIT.fr, études ADEME-Arcep, chiffres d’avant 2023). Lequel pourriez-vous donner, revendre ou ne pas remplacer ?' },
   ],
   marais: [
+    { title: 'Le réseau électrique en direct', link: 'https://www.rte-france.com/eco2mix', linkLabel: 'éCO2mix (RTE)', time: '5 min',
+      text: 'Ouvrez l’application éCO2mix de RTE et relevez l’**intensité carbone** de l’électricité française en ce moment (en g CO₂/kWh) et la part de chaque filière. Revenez à une autre heure de la journée : qu’est-ce qui change ?\n\nRepères : une électricité produite au charbon émet de l’ordre de 1 000 g CO₂e/kWh, au gaz environ 400 à 500 g. Déplacer un gros calcul vers les heures les moins carbonées s’appelle le calcul **« carbon-aware »**.' },
     { title: 'Votre temps d’écran', time: '5 min',
       text: 'Selon un sondage commercial (NordVPN, 2021), un Français passerait **27 ans et 7 mois** devant un écran au cours de sa vie (≈ 8 h 30 par jour en cumulant smartphone, ordinateur et télévision). Relevez votre propre temps d’écran dans les réglages de votre téléphone (« Temps d’écran » ou « Bien-être numérique »), puis estimez le nombre d’années passées sur votre seul smartphone depuis vos 10 ans.' },
+  ],
+  citadelle: [
+    { title: 'Ce site est-il hébergé « vert » ?', link: 'https://www.thegreenwebfoundation.org/green-web-check/', linkLabel: 'Green Web Check (Green Web Foundation)', time: '5 min',
+      text: 'Testez le site de votre école, de votre entreprise ou d’un média. **Vert** signifie que l’hébergeur a prouvé utiliser une électricité renouvelable ; **gris** signifie qu’aucune preuve n’a été fournie. Aucun des deux ne dit si la page est légère : c’est le rôle de la mesure (chapitre 9).' },
+  ],
+  desert: [
+    { title: 'Le vrai coût de vos requêtes', link: 'https://huggingface.co/spaces/genai-impact/ecologits-calculator', linkLabel: 'EcoLogits Calculator (GenAI Impact)', time: '10 min',
+      text: 'Avec le calculateur de l’association GenAI Impact, estimez l’énergie et les émissions d’une même requête avec un **grand** modèle puis avec un **petit** modèle. Combien de fois plus d’énergie pour le plus gros ? Qu’en retenez-vous pour vos usages ?' },
   ],
   sanctuaire: [
     { title: 'Mesurer un vrai site', link: 'https://www.ecoindex.fr/', linkLabel: 'EcoIndex.fr', time: '10 min',
       text: 'Testez **un vrai site web** sur EcoIndex.fr : le site de votre école, d’un média, d’une marque… Notez son score, sa note (A à G), le nombre de requêtes, le poids de la page et la taille du DOM.\n\nBarème : A > 80, B 70-80, C 55-70, D 40-55, E 25-40, F 10-25, G < 10. Quels sont les trois premiers problèmes à corriger ?' },
+    { title: 'Et si vous dirigiez le monde ?', link: 'https://www.climateinteractive.org/en-roads', linkLabel: 'Simulateur En-ROADS (MIT / Climate Interactive)', time: '15 min',
+      text: 'En-ROADS est le simulateur climatique du MIT et de Climate Interactive. Passez-le en français, puis actionnez les leviers (énergies, efficacité, prix du carbone, déforestation…) pour rester **sous +2 °C en 2100**. Quels sont les trois leviers qui ont le plus pesé ? Combien a-t-il fallu en combiner ?' },
   ],
 };
 

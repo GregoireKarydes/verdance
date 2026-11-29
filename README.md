@@ -148,6 +148,14 @@ Ils apparaissent sur l’écran de fin, dans l’onglet **📚 Ressources** du m
 - **La bascule** : après la 4e Graine-Mère, l’Omnium montre la trajectoire de l’empreinte du numérique (+45 % en 2030, presque ×3 en 2050, ADEME-Arcep). La Surchauffe monte, puis l’élève active deux leviers et voit la courbe plier (−16 % possible en 2030).
 - Contenu modifiable : `js/content/temoins.js`.
 
+### Outils réels branchés sur le jeu
+
+- **Réseau électrique en direct** (Vigie, Marais) : intensité carbone et mix de l’électricité française en ce moment (RTE éCO2mix, données ouvertes sans clé), puis une question sur le calcul « carbon-aware ».
+- **Ce site est-il vert ?** (Calorine, Citadelle) : l’élève teste un vrai domaine avec l’API de la Green Web Foundation.
+- **Missions** : comparateur Impact CO₂ de l’ADEME (Steppes), calculateur EcoLogits (Désert), simulateur En-ROADS du MIT (Sanctuaire, après le plan d’action). Les réponses vont dans le bilan.
+- Si un service ne répond pas (hors ligne, réseau filtré), le jeu affiche un lien vers l’outil officiel. Code : `js/core/live.js`. Les mêmes outils sont repris comme activités dans le cours PDF.
+- **Régions reverdies** : plus aucune créature n’y apparaît ; celles présentes se dissipent à la replantation.
+
 ### Rappels espacés après chaque Graine-Mère
 
 Après la synthèse « Ce que tu as appris » d’une région, Pousse pose **3 questions vrai/faux sur la région précédente** (le Village pour la première graine). Il pioche d’abord dans les idées reçues ratées en combat. Une erreur de rappel revient au rappel suivant (« revanche »). Les questions viennent des `STATEMENTS` de chaque région, il n’y a rien à rédiger en plus. Le score des rappels figure dans le bilan PDF.
