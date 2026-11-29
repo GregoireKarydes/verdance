@@ -27,6 +27,7 @@
   <div id="app" class="hidden">
     <h1>VERDANCE — Correction</h1>
     <p class="muted">Glissez ici les bilans PDF (ou JSON de secours) envoyés par les élèves. Tout est traité <b>dans votre navigateur</b> : aucun fichier n’est envoyé sur Internet. Vos notes sont conservées dans ce navigateur.</p>
+    <div class="det" id="res"></div>
     <label class="drop" id="drop">📄 Déposer les bilans ici, ou cliquer pour choisir des fichiers<input type="file" id="file" multiple accept=".pdf,.json" hidden></label>
     <div class="row"><button class="btn" id="csv">⬇ Exporter la classe en CSV</button><button class="btn ghost" id="clear">Vider la liste</button><span class="muted" id="count"></span></div>
     <table class="tbl" id="tbl"></table>

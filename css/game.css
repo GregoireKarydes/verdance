@@ -307,3 +307,12 @@ body.reduce-motion .faw { animation: none; opacity: 1; }
 .cbar { height: 6px; background: #00000066; border-radius: 3px; margin-top: .25em; overflow: hidden; }
 .cbar > div { height: 100%; background: linear-gradient(90deg, #4fbf4a, #ffe27a); }
 @media (max-width: 600px) { .collect { grid-template-columns: 1fr; } }
+
+/* Ressources du cours (fin du jeu) */
+.res-list { display: grid; gap: .7em; margin: .8em 0; text-align: left; }
+.res-item { display: flex; gap: .8em; align-items: flex-start; background: #1d2a1f; border: 2px solid var(--green2); border-radius: 8px; padding: .7em .9em; }
+.res-item.locked { background: #241c15; border-color: #4a3b2e; opacity: .7; }
+.res-ico { font-size: 1.8em; line-height: 1; }
+.res-txt .row { margin: .5em 0 0; }
+a.btn { display: inline-block; text-decoration: none; }
+.end-res { margin-top: 1.4em; border-top: 2px solid #4a3b2e; padding-top: .6em; }

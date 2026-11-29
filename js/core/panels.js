@@ -13,8 +13,9 @@ import { RW, RH, regionOrigin } from './world.js';
 import { buildReport, reportPdf, downloadBlob, reportFileName } from './report.js';
 import { listReports, storeReport, saveSettings, deleteReport } from './state.js';
 import { input } from './input.js';
+import { resourcesHtml, resourcesUnlocked, openResources } from './resources.js';
 
-const TABS = [['inventory', '🎒 Inventaire'], ['journal', '📜 Journal'], ['map', '🗺 Carte'], ['codex', '📖 Codex'], ['report', '📄 Mon bilan'], ['options', '⚙ Options']];
+const TABS = [['inventory', '🎒 Inventaire'], ['journal', '📜 Journal'], ['map', '🗺 Carte'], ['codex', '📖 Codex'], ['report', '📄 Mon bilan'], ['resources', '📚 Ressources'], ['options', '⚙ Options']];
 const REG_ORDER = ['village', 'steppe', 'bassin', 'mines', 'marais', 'citadelle', 'desert', 'decharge', 'forge', 'sanctuaire'];
 
 export function openMenu(game, tab = 'pause', app) {
@@ -26,7 +27,7 @@ export function openMenu(game, tab = 'pause', app) {
   const show = k => {
     m.body.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === k));
     tb.innerHTML = ''; tb.scrollTop = 0;
-    ({ inventory: tabInventory, journal: tabJournal, map: tabMap, codex: tabCodex, report: tabReport, options: tabOptions, teacher: tabTeacher })[k](game, tb, m, app, show);
+    ({ inventory: tabInventory, journal: tabJournal, map: tabMap, codex: tabCodex, report: tabReport, resources: tabResources, options: tabOptions, teacher: tabTeacher })[k](game, tb, m, app, show);
   };
   m.body.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { audio.sfx('select'); show(b.dataset.t); }));
   // navigation clavier entre onglets : Q/E ou ←/→ avec Ctrl
@@ -151,6 +152,16 @@ function tabCodex(g, el) {
   }));
 }
 
+// ---------------------------------------------------------------- Ressources
+function tabResources(g, el) {
+  if (resourcesUnlocked(g.state, g.teacher)) {
+    el.innerHTML = `<p>${g.teacher && !g.state.ended ? '🧑‍🏫 Accès enseignant. ' : ''}Les documents du cours, à garder pour réviser et pour préparer ton projet.</p>${resourcesHtml()}`;
+  } else {
+    el.innerHTML = `<p>🔒 Ces documents s’ouvriront <b>à la fin du jeu</b>, quand Verdance sera reverdie.</p>
+      <div class="res-list">${(CONFIG.resources || []).map(r => `<div class="res-item locked"><div class="res-ico">🔒</div><div class="res-txt"><b>${esc(r.title)}</b></div></div>`).join('')}</div>`;
+  }
+}
+
 // ---------------------------------------------------------------- Bilan
 function tabReport(g, el, m, app) {
   const rep = buildReport(g.state, g);
@@ -214,7 +225,7 @@ export function tabOptions(g, el, m, app) {
     if (g && g.teacher) { g.teacher = null; toast('Mode enseignant désactivé.', 'info'); m.close(); return; }
     if (el.querySelector('.tcode').value === CONFIG.teacherCode) {
       if (g) { g.teacher = { god: true, fast: false }; g.state.flags.teacher_used = true; toast('🧑‍🏫 Mode enseignant activé. Onglet « Enseignant » disponible.', 'good', 4500); m.close(); }
-      else { app.teacherPending = true; toast('Mode enseignant activé pour la prochaine partie.', 'good'); }
+      else { app.teacherPending = true; toast('Mode enseignant activé pour la prochaine partie.', 'good'); m.close(); openResources(true); }
     } else { toast('Code incorrect.', 'bad'); audio.sfx('wrong'); }
   });
 }

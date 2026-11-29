@@ -14,7 +14,13 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catc
 
 const $ = s => document.querySelector(s);
 $('#go').addEventListener('click', unlock); $('#code').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
-function unlock() { if ($('#code').value === CONFIG.teacherCode) { $('#lock').remove(); $('#app').classList.remove('hidden'); render(); } else $('#err').textContent = 'Code incorrect.'; }
+function unlock() { if ($('#code').value === CONFIG.teacherCode) { $('#lock').remove(); $('#app').classList.remove('hidden'); renderRes(); render(); } else $('#err').textContent = 'Code incorrect.'; }
+
+function renderRes() {
+  const list = CONFIG.resources || [];
+  $('#res').innerHTML = `<h4>📚 Ressources du cours (débloquées pour les élèves à la fin du jeu)</h4>` +
+    list.map(r => `<div class="row">${r.icon || '📄'} <b>${esc(r.title)}</b> <a class="btn small" href="${esc(r.file)}" download>⬇ Télécharger</a><a class="btn small ghost" href="${esc(r.file)}" target="_blank" rel="noopener">Ouvrir ↗</a></div>`).join('');
+}
 
 const drop = $('#drop');
 drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });

@@ -14,6 +14,18 @@ export const CONFIG = {
   // https://github.com/<compte>/<dépôt>/blob/main/SOLUTIONS.md pour un affichage mis en forme.
   solutionsLink: 'SOLUTIONS.md',
 
+  /**
+   * Documents débloqués à la fin du jeu (onglet « 📚 Ressources », écran de fin, écran-titre).
+   * L'enseignant y accède directement avec le code (?prof, Options › Mode enseignant, correction.html).
+   * Déposez les fichiers dans le dossier ressources/ et ajoutez-les ici.
+   */
+  resources: [
+    { icon: '📘', title: 'Cours complet Green IT', file: 'ressources/Verdance-cours-Green-IT.pdf',
+      desc: 'Tout le contenu du jeu en un seul document (96 pages) : fiches du Codex, graphiques, idées reçues, exercices corrigés, missions terrain.' },
+    { icon: '🎯', title: 'Projet d’évaluation — Challenge « Green Campus & Sobriété numérique »', file: 'ressources/Projet-evaluation-Green-IT-M2.pdf',
+      desc: 'Le projet à réaliser en groupe pour l’évaluation finale du cours.' },
+  ],
+
   /** Mot de passe « propriétaire » du PDF : empêche la modification du bilan dans les lecteurs PDF. CHANGEZ-LE. */
   pdfOwnerPassword: 'verdance-prof-2026',
   /**

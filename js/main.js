@@ -11,6 +11,7 @@ import { buildReport, reportPdf, downloadBlob, reportFileName } from './core/rep
 import { esc, md, sleep, fmtDuration } from './core/util.js';
 import { creature, humanoid, playerSprite, icon, prop, textLayer } from './core/gfx.js';
 import { CONFIG } from './content/config.js';
+import { resourcesHtml, openResources } from './core/resources.js';
 import { CONTENT } from './content/index.js';
 
 const app = {
@@ -89,6 +90,7 @@ function showTitle() {
     <div class="tbtns">
       ${saved ? `<button class="btn big t-continue">▶ Continuer <small>${esc(saved.identity.prenom || '')} — ${fmtDuration(saved.tracker.totalTime)} · ${Object.keys(saved.seeds).length}/8 graines</small></button>` : ''}
       <button class="btn big ${saved ? 'ghost' : ''} t-new">✦ Nouvelle partie</button>
+      ${saved && saved.ended ? '<button class="btn ghost t-res">📚 Ressources du cours</button>' : ''}
       <button class="btn ghost t-reports">📄 Mes bilans ${reps.length ? `(${reps.length})` : ''}</button>
       <button class="btn ghost t-options">⚙ Options</button>
       <button class="btn ghost t-about">ℹ À propos</button>
@@ -115,6 +117,7 @@ function showTitle() {
     const gn = m.body.querySelector('.gen-now'); if (gn) gn.addEventListener('click', () => { const r = buildReport(saved, null); storeReport(r); downloadBlob(reportPdf(r), reportFileName(r, 'pdf'), 'application/pdf'); refresh(); });
   });
   t.querySelector('.t-options').addEventListener('click', () => { const m = modal('<div class="tb"></div>', { title: 'Options', icon: '⚙', wide: true }); tabOptions(null, m.body.querySelector('.tb'), m, app); });
+  const tr = t.querySelector('.t-res'); if (tr) tr.addEventListener('click', () => openResources());
   t.querySelector('.t-about').addEventListener('click', () => alertBox('À propos de Verdance', md(CONTENT.ABOUT)));
   audio.play('title', 0);
 }
@@ -217,7 +220,8 @@ async function ending(g) {
     </div>
     ${T.commitment ? `<div class="commit-recap">🤝 <b>Ton engagement</b> (${esc(T.commitment.when)}) : ${esc(T.commitment.text)}</div>` : ''}
     <p><b>Dernière étape : génère ton bilan et envoie-le à ton enseignant·e.</b></p>
-    <div class="row center"><button class="btn big e-pdf">📄 Générer mon bilan (PDF)</button><button class="btn ghost e-cont">Continuer à explorer</button></div></div>`, { title: 'Fin', icon: '🌳', wide: true, closable: false });
+    <div class="row center"><button class="btn big e-pdf">📄 Générer mon bilan (PDF)</button><button class="btn ghost e-cont">Continuer à explorer</button></div>
+    <div class="end-res"><h3>📚 Tes ressources sont débloquées</h3><p class="muted">Le cours complet pour réviser, et le projet à réaliser pour ton évaluation. Tu les retrouves à tout moment dans le menu (onglet « Ressources ») et sur l’écran-titre.</p>${resourcesHtml()}</div></div>`, { title: 'Fin', icon: '🌳', wide: true, closable: false });
   m.body.querySelector('.e-pdf').addEventListener('click', () => { const r = buildReport(S, g); storeReport(r); downloadBlob(reportPdf(r), reportFileName(r, 'pdf'), 'application/pdf'); toast('📄 Bilan téléchargé et enregistré dans « Mes bilans ».', 'good', 6000); m.body.querySelector('.e-cont').textContent = 'Continuer à explorer ➜'; });
   m.body.querySelector('.e-cont').addEventListener('click', () => m.close());
   await m.done;
@@ -227,7 +231,7 @@ async function ending(g) {
 if (new URLSearchParams(location.search).has('prof')) {
   setTimeout(async () => {
     const m = modal('<div class="row"><input type="password" class="tc" placeholder="Code enseignant" autofocus><button class="btn ok">Valider</button></div>', { title: 'Mode enseignant', icon: '🧑‍🏫', cls: 'small' });
-    const go = () => { if (m.body.querySelector('.tc').value === CONFIG.teacherCode) { app.teacherPending = true; toast('🧑‍🏫 Mode enseignant activé pour la partie.', 'good'); m.close(); } else toast('Code incorrect.', 'bad'); };
+    const go = () => { if (m.body.querySelector('.tc').value === CONFIG.teacherCode) { app.teacherPending = true; toast('🧑‍🏫 Mode enseignant activé pour la partie.', 'good'); m.close(); openResources(true); } else toast('Code incorrect.', 'bad'); };
     m.body.querySelector('.ok').addEventListener('click', go); m.body.querySelector('.tc').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
   }, 300);
 }

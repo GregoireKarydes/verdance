@@ -37,6 +37,7 @@ Le monde de Verdance a été brûlé par l’Omnium, une machine-monde gloutonne
 | `pdfUserPassword` | Mot de passe d’**ouverture** du PDF (optionnel) | Laissez `''` pour que l’élève puisse relire son bilan |
 | `integritySecret` | Secret qui signe le bilan (code d’intégrité) | **Changez-le**, puis ne le modifiez plus de l’année : les anciens bilans ne seraient plus vérifiables |
 | `grading` | Barème (voir section 5) | Ajustez si besoin |
+| `resources` | Documents débloqués à la fin du jeu (cours complet, projet d’évaluation) | Déposez les PDF dans `ressources/` et listez-les ici |
 | `openMinWords` | Nombre de mots conseillé pour les questions ouvertes | 25 par défaut |
 | `videoMinSeconds` | Temps minimal avant de pouvoir valider une vidéo obligatoire | 45 s par défaut |
 
@@ -118,6 +119,14 @@ Le monde de Verdance a été brûlé par l’Omnium, une machine-monde gloutonne
 - Il est **généré à partir du contenu** : après toute modification de `js/content/`, relancez `node tools/gen-solutions.mjs`.
 - Un lien « 📘 Guide des solutions » apparaît dans l’aide du jeu (touche **H**). Pour le masquer, mettez `solutionsLink: ''` dans `config.js`.
 - Attention : le dépôt étant public, ce fichier l’est aussi. Le suivi reste juste : une énigme réussie après plusieurs essais rapporte moins qu’une réussite au premier essai.
+
+### Ressources de fin de jeu
+
+À la fin du jeu, l’élève débloque les documents listés dans `config.js › resources` (dossier `ressources/`) :
+- **Cours complet Green IT** (`ressources/Verdance-cours-Green-IT.pdf`) ;
+- **Projet d’évaluation** « Green Campus & Sobriété numérique » (`ressources/Projet-evaluation-Green-IT-M2.pdf`).
+
+Ils apparaissent sur l’écran de fin, dans l’onglet **📚 Ressources** du menu (verrouillé avant la fin) et sur l’écran-titre. L’enseignant y accède sans jouer : `?prof` ou *Options › Mode enseignant* sur l’écran-titre, ou en haut de `correction.html`. Pour remplacer un document, gardez le même nom de fichier.
 
 ## 4. Corriger avec `correction.html`
 
