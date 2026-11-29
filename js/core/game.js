@@ -14,6 +14,7 @@ import { REGIONS, GATES, DUNGEONS, CAVES, GRID } from '../content/world.js';
 import { MOBS } from '../content/mobs.js';
 import { CONTENT } from '../content/index.js';
 import { CONFIG } from '../content/config.js';
+import { heat, heatTick, drawHeatHUD, drawHeatOverlay, heatEvent, heatIntro, heatState, mirrorBox } from './tension.js';
 
 export const VW = 400, VH = 240;
 const ORDER = ['village', 'steppe', 'bassin', 'mines', 'marais', 'citadelle', 'desert', 'decharge', 'forge', 'sanctuaire'];
@@ -128,6 +129,12 @@ export class Game {
     }
     // météo
     this.weather(dt);
+    // Surchauffe : montée avec le temps, alertes aux seuils
+    heatTick(this, dt);
+    if (!this.cine && !this.fade && this.busy === 0) {
+      if (!heatState(this.state).introduced && this.time > 6) heatIntro(this);
+      else if (this.heatPending) { const lv = this.heatPending; this.heatPending = 0; heatEvent(this, lv); }
+    }
     // interaction
     if (input.pressed('interact')) this.interact();
     // auto-sauvegarde
@@ -192,7 +199,7 @@ export class Game {
       await sleep(900);
       const m = modal(`<div class="chap">
         <div class="chap-head">${this.pousseImg(56)}<div><div class="chap-k">Chapitre ${C.n} · ${esc(REGIONS[reg].name)}</div><div class="chap-t">${esc(C.title)}</div></div></div>
-        <div class="chap-story">${md(C.story)}</div>
+        <div class="chap-story">${md(C.story)}</div>${mirrorBox(this.state, reg)}
         <div class="chap-box"><b>🧠 Dans ce chapitre, tu vas apprendre</b><ul>${C.learn.map(l => `<li>${md(l)}</li>`).join('')}</ul></div>
         <div class="chap-mission">🎯 <b>Ta mission :</b> ${md(C.mission)}</div>
         <div class="muted small">Perdu·e à un moment ? Appuie sur <kbd>H</kbd> (ou le bouton <b>?</b>) : je te dirai quoi faire.</div>
@@ -256,7 +263,7 @@ export class Game {
       m.body.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => m.close(b.dataset.v === '1')));
       const ans = await m.done; const ok = ans === st.v;
       audio.sfx(ok ? 'quest' : 'wrong');
-      items.push({ id: st.id, ok, answer: ans, region: st.home });
+      items.push({ id: st.id, ok, answer: ans, region: st.home }); heat(this, ok ? 'recallOk' : 'recallKo', { silent: true });
       const ts = S.tracker.statements[st.id] || (S.tracker.statements[st.id] = { seen: 0, ok: 0, ko: 0 }); ts.seen++; ok ? ts.ok++ : ts.ko++;
       await this.learnCard(ok, `« ${st.t} » → **${st.v ? 'VRAI' : 'FAUX'}**`, st.x);
     }
@@ -605,7 +612,7 @@ export class Game {
     S.quests[id].status = 'done'; S.quests[id].done = Date.now(); S.quests[id].step = q.steps.length; this.progress();
     audio.sfx('quest');
     toast(`✅ Quête terminée : <b>${esc(q.title)}</b>`, 'good', 4500);
-    logEvent(S, 'quest_done', { quest: id });
+    logEvent(S, 'quest_done', { quest: id }); heat(this, 'quest');
     if (q.reward) {
       if (q.reward.graines) this.addGraines(q.reward.graines);
       if (q.reward.heart) this.addHeartPiece();
@@ -694,14 +701,14 @@ export class Game {
       if (def.type === 'qcm' || def.type === 'choice') { const qs = Object.values(S.tracker.qcm).filter(q => q.set === id); tr.firstTry = qs.length ? qs.filter(q => q.firstOk).length / qs.length : tr.firstTry; }
       tr.success = true; tr.details = res.details;
       if (res.details && res.details.teacherSolved) tr.teacher = true;
-      logEvent(S, 'puzzle', { id, ok: true });
+      logEvent(S, 'puzzle', { id, ok: true }); heat(this, def.main === false ? 'puzzleSide' : 'puzzleMain');
       if (ctx.lm && ctx.lm.room !== undefined && this.map.def) { S.dgates[`${this.map.id}:${ctx.lm.room}`] = true; audio.sfx('door'); toast('🚪 Une porte s’ouvre…', 'good'); }
       if (def.onWin) await this.runActions(def.onWin, ctx);
       if (this.map.temple) { this.syncTemple(); this.progress(); }
       this.save();
       return true;
     } else {
-      tr.abandoned++; logEvent(S, 'puzzle', { id, ok: false });
+      tr.abandoned++; logEvent(S, 'puzzle', { id, ok: false }); heat(this, 'puzzleAbandon');
       toast('Tu pourras revenir quand tu veux.', 'info');
       this.save();
       return false;
@@ -741,6 +748,7 @@ export class Game {
     audio.setVolumes({ music: this.settings.music });
     if (r) {
       const first = !tr.done; tr.done = true;
+      if (first) heat(this, 'video');
       if (v.codex) v.codex.forEach(c => this.unlockCodex(c));
       if ((first || v.retry) && v.onDone) await this.runActions(v.onDone, ctx);
       this.save();
@@ -772,6 +780,7 @@ export class Game {
     const vals = await m.done;
     if (!vals) return false;
     S.tracker.missions[id] = { title: ms.title, values: vals, labels: ms.fields.map(f => f.q), at: Date.now() };
+    if (!prev) heat(this, 'mission');
     if (ms.feedback) { const html = ms.feedback(vals); if (html) await alertBox('Analyse', md(html)); }
     if (ms.onDone && !prev) await this.runActions(ms.onDone, ctx);
     this.save();
@@ -1144,7 +1153,7 @@ export class Game {
     S.seeds[region] = Date.now();
     this.joy = this.joy || {}; this.joy[region] = this.time + 14; this.joy.village = this.time + 14;
     S.maxHp += 2; S.hp = S.maxHp;
-    logEvent(S, 'seed', { region });
+    logEvent(S, 'seed', { region }); heat(this, 'seed');
     // animation : vague de reverdissement depuis l'autel
     this.greenAnim[region] = { from: 0, to: 1, t: 0, dur: this.settings.reduceMotion ? 0.5 : 5.5 };
     if (this.seedCount() >= 0) this.greenAnim.village = { from: this.greenVis.village || 0, to: clamp(this.seedCount() / 8, 0, 1), t: 0, dur: 3 };
@@ -1370,7 +1379,7 @@ export class Game {
       const ok = ans === st.v;
       this.trackQcm('stmt_' + st.id, ok, ans === null ? '(temps écoulé)' : (ans ? 'VRAI' : 'FAUX'), t.ok + t.ko + 1, 'combat', st.t, { kind: 'combat', region: this.region });
       if (ok) {
-        t.ok++; S.tracker.combat.parryOk++;
+        t.ok++; S.tracker.combat.parryOk++; heat(this, 'parryOk');
         audio.sfx('parry');
         b.reflected = true; b.dead = false; b.vx = -b.vx * 1.6; b.vy = -b.vy * 1.6; b.life = 2; this.entities.push(b);
         if (b.owner && !b.owner.dead) { b.owner.stun = 2; if (b.owner.def.beh === 'boss_omnium') b.owner.parries = (b.owner.parries || 0) + 1; }
@@ -1378,7 +1387,7 @@ export class Game {
         if (Math.random() < 0.5) this.entities.push(new Pickup(this.player.x + 10, this.player.y, 'graine', 1));
         if (st.codex) this.unlockCodex(st.codex);
       } else {
-        t.ko++; S.tracker.combat.parryKo++;
+        t.ko++; S.tracker.combat.parryKo++; heat(this, 'parryKo');
         audio.sfx('wrong');
         if (!this.easy()) { this.player.inv = 0; this.player.hurt(this, 1, b); }
         await this.learnCard(false, `« ${st.t} » → c’était **${st.v ? 'VRAI' : 'FAUX'}**`, st.x);
@@ -1407,8 +1416,8 @@ export class Game {
       const k = await m.done; clearInterval(iv);
       const ok = k === q.a;
       this.trackQcm('elite_' + q.id, ok, k === null ? '(temps écoulé)' : q.options[k], ((tr['elite_' + q.id] || {}).attempts || 0) + 1, 'combat', q.q, { kind: 'combat', region: mob.region });
-      if (ok) { S.tracker.combat.eliteOk++; audio.sfx('parry'); mob.stun = 3; mob.hurt(this, Math.ceil(mob.hp / 2), this.player); await this.learnCard(true, q.q + `\n\n→ **${q.options[q.a]}**`, q.explain); }
-      else { S.tracker.combat.eliteKo++; audio.sfx('wrong'); if (!this.easy()) mob.elite = true; else mob.stun = 2; await this.learnCard(false, q.q + `\n\nLa bonne réponse : **${q.options[q.a]}**`, q.explain); }
+      if (ok) { S.tracker.combat.eliteOk++; heat(this, 'eliteOk'); audio.sfx('parry'); mob.stun = 3; mob.hurt(this, Math.ceil(mob.hp / 2), this.player); await this.learnCard(true, q.q + `\n\n→ **${q.options[q.a]}**`, q.explain); }
+      else { S.tracker.combat.eliteKo++; heat(this, 'eliteKo'); audio.sfx('wrong'); if (!this.easy()) mob.elite = true; else mob.stun = 2; await this.learnCard(false, q.q + `\n\nLa bonne réponse : **${q.options[q.a]}**`, q.explain); }
     } finally { this.busy--; input.clear(); }
   }
 
@@ -1547,6 +1556,7 @@ export class Game {
     this.particles.draw(ctx, cam);
     for (const f of this.floats) f.draw(ctx, cam);
     this.drawAtmosphere(ctx, cam);
+    drawHeatOverlay(this, ctx, VW, VH);
     if (this.cine) { // bandes noires + titre
       const bh = Math.min(22, this.cine.t * 40);
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, bh); ctx.fillRect(0, VH - bh, VW, bh);
@@ -1652,6 +1662,7 @@ export class Game {
     const grd = ctx.createLinearGradient(VW / 2 - 48, 0, VW / 2 + 48, 0); grd.addColorStop(0, '#ff7a2a'); grd.addColorStop(0.5, '#d8d84a'); grd.addColorStop(1, '#4fd65a');
     ctx.fillStyle = grd; ctx.fillRect(VW / 2 - 48, 6, 96 * vd / 100, 5);
     text(ctx, `Verdance ${vd}%`, VW / 2, 14, '#fff', 7, 'center');
+    drawHeatHUD(this, ctx, VW);
     // Arme usée
     if (S.weapon < 100) { const w = S.weapon; ctx.drawImage(icon('baton'), 4, y2 + 12, 10, 10); ctx.fillStyle = '#300'; ctx.fillRect(16, y2 + 16, 30, 3); ctx.fillStyle = w > 30 ? '#7fdf6a' : w > 0 ? '#ffb03a' : '#ff3a3a'; ctx.fillRect(16, y2 + 16, 30 * w / 100, 3); }
     // Mini-carte (région courante)

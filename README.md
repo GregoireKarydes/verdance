@@ -135,6 +135,12 @@ Un cours autonome, qui se lit sans le jeu : 4 modules, 9 chapitres, vidéos avec
 
 Ils apparaissent sur l’écran de fin, dans l’onglet **📚 Ressources** du menu (verrouillé avant la fin) et sur l’écran-titre. L’enseignant y accède sans jouer : `?prof` ou *Options › Mode enseignant* sur l’écran-titre, ou en haut de `correction.html`. Pour remplacer un document, gardez le même nom de fichier.
 
+### Le miroir et la Surchauffe (le déclic)
+
+- **Le miroir** : au début d’une nouvelle partie, l’élève indique ses appareils et son rythme de renouvellement du smartphone. Le jeu affiche l’empreinte de fabrication (kg CO₂e, km en voiture, part du budget annuel de 2 t, matières extraites), puis le levier le plus efficace (garder son téléphone 2 ans de plus). Des rappels personnalisés reviennent à l’ouverture de certains chapitres. Facteurs et sources : `js/content/miroir.js`.
+- **La Surchauffe** : une jauge sous la Verdance. Elle monte avec le temps de jeu actif et les erreurs, et baisse avec les bonnes réponses, les énigmes, les missions et les Graines-Mères. À 50, 70, 85 et 100 %, une alerte présente un **fait réel sourcé** (le choc), un **choix d’action** (le levier) et la **preuve** que ce levier marche. Au-delà de 45 %, l’écran rougit ; à 85 %, des coupures de réseau apparaissent. Elle n’entre pas dans la note. Réglages et alertes : `js/content/surchauffe.js`.
+- Mode enseignant : boutons « Surchauffe +20 », « Déclencher une alerte », « Surchauffe figée ». Le bilan PDF indique le miroir et le parcours de Surchauffe.
+
 ### Rappels espacés après chaque Graine-Mère
 
 Après la synthèse « Ce que tu as appris » d’une région, Pousse pose **3 questions vrai/faux sur la région précédente** (le Village pour la première graine). Il pioche d’abord dans les idées reçues ratées en combat. Une erreur de rappel revient au rappel suivant (« revanche »). Les questions viennent des `STATEMENTS` de chaque région, il n’y a rien à rédiger en plus. Le score des rappels figure dans le bilan PDF.

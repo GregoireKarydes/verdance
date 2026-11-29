@@ -316,3 +316,28 @@ body.reduce-motion .faw { animation: none; opacity: 1; }
 .res-txt .row { margin: .5em 0 0; }
 a.btn { display: inline-block; text-decoration: none; }
 .end-res { margin-top: 1.4em; border-top: 2px solid #4a3b2e; padding-top: .6em; }
+
+/* Le miroir */
+.mir-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .4em .9em; margin: .6em 0; }
+.mir-it { display: flex; justify-content: space-between; align-items: center; gap: .6em; background: #241c15; border-radius: 6px; padding: .35em .6em; }
+.mir-it small { display: block; color: var(--muted); font-size: .8em; }
+.mir-num { display: flex; align-items: center; gap: .25em; } .mir-num input { width: 3.2em; text-align: center; }
+.mir-big { display: flex; gap: .8em; justify-content: center; flex-wrap: wrap; margin: .8em 0; }
+.mir-big > div { background: #1d2a1f; border: 2px solid var(--green2); border-radius: 8px; padding: .5em .9em; min-width: 140px; text-align: center; }
+.mir-big > div.hot { background: #2e1410; border-color: #c0392b; }
+.mir-big b { display: block; font-size: 1.8em; color: var(--green); } .mir-big .hot b { color: #ff8a6a; } .mir-big small { color: var(--muted); line-height: 1.3; display: block; }
+.mir-lever { background: #1d2a1f; border-left: 4px solid var(--green); padding: .6em .8em; border-radius: 6px; margin: .6em 0; }
+.chap-mirror { background: #2a1a2e; border-left: 4px solid #c88aff; padding: .5em .8em; border-radius: 6px; margin: .6em 0; }
+/* La Surchauffe */
+.heat-alert .ha-head { display: flex; gap: .8em; align-items: center; margin-bottom: .6em; }
+.ha-level { font: 900 2em system-ui, sans-serif; color: #fff; background: linear-gradient(#ff5a1a, #b0200a); border-radius: 10px; padding: .15em .45em; text-shadow: 0 2px 0 #500; flex: none; }
+.heat-alert.tipping .ha-level { font-size: 3em; text-align: center; margin: 0 auto .4em; display: table; animation: hpulse 1s infinite alternate; }
+@keyframes hpulse { to { filter: brightness(1.35); } }
+.ha-real { background: #2e1410; border: 1px solid #7a2a1a; border-radius: 8px; padding: .6em .8em; margin: .5em 0; }
+.ha-proof { background: #142a1a; border: 1px solid #2f8a3e; border-radius: 8px; padding: .6em .8em; margin: .6em 0; }
+.ha-tag { display: inline-block; font-size: .72em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: #c0392b; color: #fff; border-radius: 4px; padding: .05em .45em; margin-right: .5em; }
+.ha-tag.ok { background: #2f8a3e; }
+.ha-real .src { font-size: .8em; color: var(--muted); margin-top: .3em; font-style: italic; }
+.ha-q { margin: .7em 0 .4em; }
+.ha-opts { display: grid; gap: .4em; } .ha-opts .btn { text-align: left; white-space: normal; }
+.ha-delta { text-align: center; font-size: 1.1em; margin: .6em 0; }

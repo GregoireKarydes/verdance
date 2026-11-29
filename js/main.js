@@ -12,6 +12,7 @@ import { esc, md, sleep, fmtDuration } from './core/util.js';
 import { creature, humanoid, playerSprite, icon, prop, textLayer } from './core/gfx.js';
 import { CONFIG } from './content/config.js';
 import { resourcesHtml, openResources } from './core/resources.js';
+import { mirrorForm, mirrorReveal, heatFromMirror } from './core/tension.js';
 import { CONTENT } from './content/index.js';
 
 const app = {
@@ -107,6 +108,10 @@ function showTitle() {
     clearState(); t.remove();
     const S = newState(id);
     await intro();
+    const pousse = `<img class="pix pousse" src="${creature('seed').toDataURL()}" width="56" height="56" alt="">`;
+    S.mirror = await mirrorForm(pousse);
+    await mirrorReveal(S.mirror, pousse);
+    heatFromMirror(S);
     startGame(S, true);
   });
   t.querySelector('.t-reports').addEventListener('click', () => {

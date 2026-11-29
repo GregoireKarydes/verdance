@@ -14,6 +14,7 @@ import { buildReport, reportPdf, downloadBlob, reportFileName } from './report.j
 import { listReports, storeReport, saveSettings, deleteReport } from './state.js';
 import { input } from './input.js';
 import { resourcesHtml, resourcesUnlocked, openResources, debriefLink } from './resources.js';
+import { heat, heatState } from './tension.js';
 
 const TABS = [['inventory', '🎒 Inventaire'], ['journal', '📜 Journal'], ['map', '🗺 Carte'], ['codex', '📖 Codex'], ['report', '📄 Mon bilan'], ['resources', '📚 Ressources'], ['options', '⚙ Options']];
 const REG_ORDER = ['village', 'steppe', 'bassin', 'mines', 'marais', 'citadelle', 'desert', 'decharge', 'forge', 'sanctuaire'];
@@ -245,6 +246,9 @@ function tabTeacher(g, el, m, app) {
       <button class="btn small t-fast">${g.teacher.fast ? 'Rapide : OUI' : 'Rapide : NON'}</button>
       <button class="btn small t-seed">Replanter la graine de la région actuelle</button>
       <button class="btn small t-all-seeds">8 graines (accès boss)</button>
+      <button class="btn small t-heat">Surchauffe +20</button>
+      <button class="btn small t-heat-alert">Déclencher une alerte</button>
+      <button class="btn small t-heat-freeze">${g.teacher.freezeHeat ? 'Surchauffe figée : OUI' : 'Surchauffe figée : NON'}</button>
     </div>
     <h3>Contenu</h3>
     <div class="row wrap"><button class="btn small t-cover">Couverture de l’inventaire (IDs)</button> <a class="btn small ghost" href="correction.html" target="_blank">Ouvrir correction.html ↗</a> <a class="btn small ghost" href="debrief.html" target="_blank">🎤 Débrief de fin de journée ↗</a></div>
@@ -259,6 +263,9 @@ function tabTeacher(g, el, m, app) {
   el.querySelector('.t-god').addEventListener('click', () => { g.teacher.god = !g.teacher.god; tabTeacher(g, el, m, app); });
   el.querySelector('.t-fast').addEventListener('click', () => { g.teacher.fast = !g.teacher.fast; tabTeacher(g, el, m, app); });
   el.querySelector('.t-seed').addEventListener('click', async () => { const r = g.region || g.map.region; if (r && r !== 'village' && r !== 'sanctuaire') { m.close(); await g.plantSeed(r); } else toast('Pas de graine pour cette région.', 'info'); });
+  el.querySelector('.t-heat').addEventListener('click', () => { heat(g, 20, { silent: true }); toast(`Surchauffe : ${Math.round(heatState(g.state).v)} %`, 'info'); });
+  el.querySelector('.t-heat-alert').addEventListener('click', () => { m.close(); g.heatPending = 70; });
+  el.querySelector('.t-heat-freeze').addEventListener('click', () => { g.teacher.freezeHeat = !g.teacher.freezeHeat; tabTeacher(g, el, m, app); });
   el.querySelector('.t-all-seeds').addEventListener('click', () => { for (const r of ['steppe', 'bassin', 'mines', 'marais', 'citadelle', 'desert', 'decharge', 'forge']) { S.seeds[r] = S.seeds[r] || Date.now(); g.greenVis[r] = 1; } g.greenVis.village = 1; g._buildMinimap(); toast('8 graines.', 'good'); });
   el.querySelector('.t-cover').addEventListener('click', () => {
     const cov = CONTENT.coverage();
