@@ -169,6 +169,16 @@ Des slides d’**échange uniquement** (aucun contenu de cours) pour clore la jo
 - **🖨 Fiche animateur** : version imprimable (4 pages).
 - Contenu modifiable dans `js/content/debrief.js`.
 
+### Changer de PC : exporter / importer une partie
+
+La partie est sauvegardée automatiquement **dans le navigateur** (rien n'est envoyé sur un serveur). Pour la reprendre sur un autre ordinateur ou un autre navigateur :
+
+1. Sur l'ancien PC : écran-titre → **💾 Exporter la partie** (ou en jeu : Échap → Options → **📤 Exporter ma partie**). Un fichier `Verdance_sauvegarde_Prénom_date.json` est téléchargé ; les bilans déjà générés y sont inclus.
+2. L'élève garde ce fichier (clé USB, mail, cloud).
+3. Sur le nouveau PC : écran-titre → **📂 Importer** → choisir le fichier → confirmer → **▶ Continuer**.
+
+L'import remplace la partie présente dans ce navigateur (une confirmation l'indique). Une actualisation forcée (Ctrl+F5 / Cmd+Maj+R) **n'efface pas** la sauvegarde.
+
 ## 4. Corriger avec `correction.html`
 
 1. Ouvrez `correction.html` et saisissez le `teacherCode`.

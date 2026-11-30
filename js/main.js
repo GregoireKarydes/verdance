@@ -6,6 +6,7 @@ import { input } from './core/input.js';
 import { audio } from './core/audio.js';
 import { initUI, modal, toast, confirmBox, setSettings, dialogue, alertBox } from './core/ui.js';
 import { openMenu, tabOptions, drawChart, arcadeEcoSlash, reports, bindReports } from './core/panels.js';
+import { exportSave, importSave } from './core/savefile.js';
 import { newState, loadState, saveState, clearState, loadSettings, saveSettings, listReports, storeReport } from './core/state.js';
 import { buildReport, reportPdf, downloadBlob, reportFileName } from './core/report.js';
 import { esc, md, sleep, fmtDuration } from './core/util.js';
@@ -93,10 +94,11 @@ function showTitle() {
       <button class="btn big ${saved ? 'ghost' : ''} t-new">✦ Nouvelle partie</button>
       ${saved && saved.ended ? '<button class="btn ghost t-res">📚 Ressources du cours</button>' : ''}
       <button class="btn ghost t-reports">📄 Mes bilans ${reps.length ? `(${reps.length})` : ''}</button>
+      <div class="row t-saverow">${saved ? '<button class="btn ghost t-export" title="Télécharger un fichier pour reprendre sur un autre PC">💾 Exporter la partie</button>' : ''}<button class="btn ghost t-import" title="Reprendre une partie exportée depuis un autre PC">📂 Importer</button></div>
       <button class="btn ghost t-options">⚙ Options</button>
       <button class="btn ghost t-about">ℹ À propos</button>
     </div>
-    <div class="tfoot">Clavier, manette ou écran tactile · Sauvegarde automatique dans ce navigateur</div>`;
+    <div class="tfoot">Clavier, manette ou écran tactile · Sauvegarde automatique dans ce navigateur · Changement de PC : exporte ta partie puis importe-la</div>`;
   uiRoot.prepend(t);
   const unlock = () => audio.init();
   t.addEventListener('pointerdown', unlock, { once: true }); addEventListener('keydown', unlock, { once: true });
@@ -122,6 +124,8 @@ function showTitle() {
     const gn = m.body.querySelector('.gen-now'); if (gn) gn.addEventListener('click', () => { const r = buildReport(saved, null); storeReport(r); downloadBlob(reportPdf(r), reportFileName(r, 'pdf'), 'application/pdf'); refresh(); });
   });
   t.querySelector('.t-options').addEventListener('click', () => { const m = modal('<div class="tb"></div>', { title: 'Options', icon: '⚙', wide: true }); tabOptions(null, m.body.querySelector('.tb'), m, app); });
+  const te = t.querySelector('.t-export'); if (te) te.addEventListener('click', () => exportSave(saved));
+  t.querySelector('.t-import').addEventListener('click', async () => { if (await importSave()) { t.remove(); showTitle(); } });
   const tr = t.querySelector('.t-res'); if (tr) tr.addEventListener('click', () => openResources());
   t.querySelector('.t-about').addEventListener('click', () => alertBox('À propos de Verdance', md(CONTENT.ABOUT)));
   audio.play('title', 0);

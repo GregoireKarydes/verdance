@@ -383,3 +383,4 @@ a.btn { display: inline-block; text-decoration: none; }
 .ha-opts .btn.good { border-color: var(--green); }
 .gw-res { border-radius: 8px; padding: .6em .8em; margin: .6em 0; font-size: 1.05em; }
 .gw-res.green { background: #142a1a; border: 1px solid #2f8a3e; } .gw-res.grey { background: #2a2a2a; border: 1px solid #666; }
+.t-saverow { margin: 0; flex-wrap: nowrap; } .t-saverow .btn { flex: 1 1 0; white-space: nowrap; }

@@ -13,6 +13,7 @@ import { RW, RH, regionOrigin } from './world.js';
 import { buildReport, reportPdf, downloadBlob, reportFileName } from './report.js';
 import { listReports, storeReport, saveSettings, deleteReport } from './state.js';
 import { input } from './input.js';
+import { exportSave } from './savefile.js';
 import { resourcesHtml, resourcesUnlocked, openResources, debriefLink } from './resources.js';
 import { heat, heatState } from './tension.js';
 
@@ -210,7 +211,8 @@ export function tabOptions(g, el, m, app) {
       <label class="chk"><input type="checkbox" data-k="minimap" ${st.minimap ? 'checked' : ''}> Afficher la mini-carte</label>
     </div>
     <p class="muted">La difficulté choisie est indiquée dans le bilan.</p>
-    ${g ? `<div class="row"><button class="btn ghost save-quit">💾 Sauvegarder et revenir à l’écran-titre</button></div>` : ''}
+    ${g ? `<div class="row"><button class="btn ghost save-quit">💾 Sauvegarder et revenir à l’écran-titre</button><button class="btn ghost save-export">📤 Exporter ma partie (changement de PC)</button></div>
+    <p class="muted">Pour reprendre sur un autre ordinateur : exporte ta partie, garde le fichier (clé USB, mail, cloud), puis sur l’autre PC clique sur « Importer » à l’écran-titre.</p>` : ''}
     <h3>Mode enseignant</h3>
     <div class="row"><input type="password" class="tcode" placeholder="Code enseignant" autocomplete="off"><button class="btn ghost tbtn">${g && g.teacher ? 'Désactiver' : 'Activer'}</button></div>`;
   el.querySelectorAll('[data-k]').forEach(i => {
@@ -221,6 +223,7 @@ export function tabOptions(g, el, m, app) {
       saveSettings(st); app.applySettings(st);
     });
   });
+  const se = el.querySelector('.save-export'); if (se) se.addEventListener('click', () => { g.save(); exportSave(g.state); });
   const sq = el.querySelector('.save-quit'); if (sq) sq.addEventListener('click', () => { g.save(); m.close(); app.toTitle(); });
   el.querySelector('.tbtn').addEventListener('click', () => {
     if (g && g.teacher) { g.teacher = null; toast('Mode enseignant désactivé.', 'info'); m.close(); return; }
