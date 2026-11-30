@@ -540,6 +540,20 @@ export class Game {
   }
 
   /** Exécute une liste d'actions (séquentiel). Une action « bloquante » qui échoue interrompt la suite. */
+  /**
+   * Actions déclenchées par une fresque ou une vidéo : rejouées à chaque visionnage,
+   * mais une étape de quête n'avance que si le joueur est exactement à l'étape précédente
+   * (on peut regarder une fresque trop tôt, puis revenir sans rester bloqué).
+   */
+  async runViewActions(list, ctx = {}) {
+    for (const a of list || []) {
+      const m = /^step:(\w+):(\d+)$/.exec(a);
+      if (m) { const q = this.state.quests[m[1]]; if (!q || q.status === 'done' || q.step !== +m[2] - 1) continue; }
+      const ok = await this.action(a, ctx);
+      if (ok === false) return false;
+    }
+    return true;
+  }
   async runActions(list, ctx = {}) {
     for (const a of list) {
       const ok = await this.action(a, ctx);
@@ -752,7 +766,7 @@ export class Game {
       const first = !tr.done; tr.done = true;
       if (first) heat(this, 'video');
       if (v.codex) v.codex.forEach(c => this.unlockCodex(c));
-      if ((first || v.retry) && v.onDone) await this.runActions(v.onDone, ctx);
+      if (v.onDone && (first || v.retry || v.onDone.some(a => a.startsWith('step:')))) await this.runViewActions(v.onDone, ctx);
       this.save();
       return true;
     }
@@ -822,7 +836,7 @@ export class Game {
 
   async showMural(id, ctx = {}) {
     const mu = CONTENT.MURALS[id]; if (!mu) return false;
-    if (globalThis.__AUTO) { const S = this.state; const first = !S.flags['vu_' + id]; S.flags['vu_' + id] = true; if (mu.codex) mu.codex.forEach(c => this.unlockCodex(c)); if (first && mu.onView) await this.runActions(mu.onView, ctx); return true; }
+    if (globalThis.__AUTO) { const S = this.state; const first = !S.flags['vu_' + id]; S.flags['vu_' + id] = true; if (mu.codex) mu.codex.forEach(c => this.unlockCodex(c)); if (mu.onView) await this.runViewActions(mu.onView, ctx); return true; }
     const m = modal(`<div class="mural-chart"><canvas width="560" height="280"></canvas></div>
       <div class="prose">${md(mu.text)}</div>
       ${mu.source ? `<div class="source">Source : ${md(mu.source)}</div>` : ''}
@@ -832,7 +846,7 @@ export class Game {
     await m.done;
     const S = this.state; const first = !S.flags['vu_' + id]; S.flags['vu_' + id] = true;
     if (mu.codex) mu.codex.forEach(c => this.unlockCodex(c));
-    if (first && mu.onView) await this.runActions(mu.onView, ctx);
+    if (mu.onView) await this.runViewActions(mu.onView, ctx);
     return true;
   }
 
